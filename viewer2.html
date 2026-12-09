@@ -482,6 +482,39 @@
   .pl-s-good{background:#E3F4E8;} .pl-s-good b{color:#1A7F4B;}
   .pl-s-none{background:#F1F3F6;}
   .pl-badcount{display:inline-block; margin-left:4px; font-size:10.5px; font-weight:700; color:#B42318; background:#FDE8E6; border-radius:5px; padding:0 5px; vertical-align:1px;}
+  .pl2-mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;}
+  .pl2-mode button{min-height:42px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--text-muted);font-size:14px;font-weight:700;cursor:pointer;}
+  .pl2-mode button.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .pl2-plist{display:flex;flex-direction:column;}
+  .pl2-prow{padding:12px 2px;border-top:1px solid #EEF0F4;}
+  .pl2-phead{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .pl2-phead a{color:var(--navy);font-weight:700;font-size:15.5px;text-decoration:none;}
+  .pl2-badge{font-size:12px;font-weight:700;color:#B42318;background:#FDE8E6;border-radius:6px;padding:1px 7px;}
+  .pl2-total{margin-left:auto;font-size:13px;color:var(--text-muted);white-space:nowrap;}
+  .pl2-total b{font-size:16px;color:var(--text);}
+  .pl2-chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .pl2-chip{display:inline-flex;align-items:baseline;gap:5px;border-radius:8px;padding:5px 9px;font-size:13px;border:1px solid rgba(0,0,0,.05);}
+  .pl2-chip .g{color:var(--text);}
+  .pl2-chip b{font-size:15px;}
+  .pl2-chip .l{font-size:11.5px;color:#4B5563;}
+  .pl2-chip.pl-s-bad .l{color:#B42318;font-weight:700;}
+  .pl2-gchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;}
+  .pl2-gchips button{border:1px solid var(--border);background:#fff;border-radius:18px;padding:7px 12px;font-size:13.5px;color:var(--text);cursor:pointer;}
+  .pl2-gchips button.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .pl2-gchips em{font-style:normal;font-size:11.5px;font-weight:700;color:#B42318;margin-left:4px;}
+  .pl2-gchips button.on em{color:#FFD1CC;}
+  .pl2-gsum{font-size:14px;color:var(--text-muted);margin:0 0 8px;}
+  .pl2-gsum b{color:var(--text);font-size:15px;}
+  .pl2-red{color:#B42318;font-weight:700;}
+  .pl2-grow{display:grid;grid-template-columns:minmax(78px,30%) 1fr auto 54px;align-items:center;gap:8px;padding:9px 6px;border-top:1px solid #EEF0F4;}
+  .pl2-grow.bad{background:#FFF5F4;}
+  .pl2-gname{color:var(--navy);font-weight:700;font-size:14.5px;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pl2-bar{height:10px;background:#F1F3F6;border-radius:5px;overflow:hidden;}
+  .pl2-bar i{display:block;height:100%;border-radius:5px;}
+  .pl2-bar i.pl-s-bad{background:#E5786D;} .pl2-bar i.pl-s-ok{background:#E8C048;} .pl2-bar i.pl-s-good{background:#5DB37E;} .pl2-bar i.pl-s-none{background:#B8BEC8;}
+  .pl2-gn{font-size:15px;font-weight:700;text-align:right;white-space:nowrap;}
+  .pl2-lv{font-size:12px;font-weight:700;text-align:center;border-radius:6px;padding:2px 0;}
+  .pl2-lv.pl-s-bad{color:#B42318;} .pl2-lv.pl-s-ok{color:#8A5A00;} .pl2-lv.pl-s-good{color:#1A7F4B;}
   .pl-legend{display:flex; flex-wrap:wrap; gap:6px 12px; font-size:12px; color:var(--text-muted); margin:0 0 8px;}
   .pl-legend i{display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; margin-right:4px; border:1px solid rgba(0,0,0,.06);}
 </style>
@@ -2950,6 +2983,15 @@ function renderDetail(idx, blockIdx){
       <button id="memoSaveBtn" class="v-admin-add-btn" style="margin-top:8px;">メモを保存する</button>
       <div id="memoMsg" class="v-admin-msg"></div>
     </div>
+    <div class="card" style="border:1.5px solid #E8B4B0;">
+      <h2 style="color:#C0392B;">🗑️ やめた人を削除</h2>
+      <p style="font-size:13.5px;color:var(--text-muted);margin:0 0 10px;line-height:1.7;">
+        この人のスキル記録・教育記録・配置回数・メモ・名簿をすべて消します。<b>元には戻せません。</b><br>
+        残しておきたい時は、先に「📄 PDFで保存」で保存してください。
+      </p>
+      <button id="deletePersonBtn" class="v-admin-add-btn" style="background:#C0392B;">${escapeHtml(p.name)} さんを削除する</button>
+      <div id="deletePersonMsg" class="v-admin-msg"></div>
+    </div>
     </div>
     <div class="dt-panel" data-panel="skill">
     <div class="card" style="display:flex;align-items:center;gap:8px;padding:12px 16px;">
@@ -3020,8 +3062,41 @@ function renderDetail(idx, blockIdx){
       console.error(e);
     }
   });
+  document.getElementById('deletePersonBtn').addEventListener('click', ()=> deletePerson(p.name));
   loadEduIntoDetail(p.name); // 教育状況は、ボタンを押さなくても自動で表示する
   loadPlacementIntoDetail(p.name); // 業務日誌から取り込んだ配置回数
+}
+
+// やめた人の記録を全部消す（サーバー側で表記ゆれもまとめて消す）
+async function deletePerson(name){
+  const msg = document.getElementById('deletePersonMsg');
+  if(!confirm(name + ' さんの記録を、すべて削除します。\n（スキル・教育・配置回数・メモ・名簿）\n\n元には戻せません。よろしいですか？')) return;
+  if(!confirm('本当に ' + name + ' さんを削除しますか？')) return;
+  msg.textContent = '削除中...'; msg.className = 'v-admin-msg';
+  try{
+    const res = await fetchWithTimeout(SHEET_WEBAPP_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({ action: 'deletePerson', name, adminKey: getAdminKey() }),
+    }, 30000);
+    const data = JSON.parse(await res.text());
+    if(data.status !== 'ok'){ msg.textContent = data.message || '削除に失敗しました'; msg.className = 'v-admin-msg err'; return; }
+    const k = yomiNorm(name);
+    PEOPLE = PEOPLE.filter(x=> yomiNorm(x.name) !== k);
+    if(Array.isArray(data.roster)) ROSTER = data.roster;
+    if(data.memos) MEMOS = data.memos;
+    if(Array.isArray(EDU_TASKS)) EDU_TASKS = EDU_TASKS.filter(t=> yomiNorm(t.target || '') !== k);
+    EDU_ALL_DATA = null; EDU_ASSIGN_CACHE = { at: 0, list: null, promise: null };
+    try{ localStorage.removeItem(VIEW_CACHE_KEY); }catch(_){}
+    const tt = document.createElement('div');
+    tt.textContent = name + ' さんを削除しました';
+    tt.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1F2D3D;color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;z-index:9999;';
+    document.body.appendChild(tt); setTimeout(()=> tt.remove(), 3000);
+    renderList(); renderHome();
+    loadData({ refresh: true });
+  }catch(e){
+    msg.textContent = '通信に失敗しました: ' + (e.message || e); msg.className = 'v-admin-msg err';
+  }
 }
 
 // 個人詳細のタブ（スキル／教育／配置／メモ）。最後に見たタブを覚えておき、次の人を開いても同じタブで開く
@@ -3348,6 +3423,8 @@ function personGroupLv(name){
   return out;
 }
 let PLACE_SORT = (()=>{ try{ return localStorage.getItem('skillcheck_place_sort') || 'count'; }catch(_){ return 'count'; } })();
+let PLACE_MODE = (()=>{ try{ return localStorage.getItem('skillcheck_place_mode') || 'person'; }catch(_){ return 'person'; } })();
+let PLACE_GROUP_SEL = (()=>{ try{ return localStorage.getItem('skillcheck_place_group') || ''; }catch(_){ return ''; } })();
 const PLACE_WARN_LV = 2; // Lv2＝一人で作業できる。これ未満（または未評価）で配置されていたら注意を出す
 function placeLvText(lv){ return lv === undefined || lv === null ? '未評価' : 'Lv' + lv; }
 function placeIsWarn(count, lv){ return count > 0 && (lv === undefined || lv === null || lv < PLACE_WARN_LV); }
@@ -3427,38 +3504,80 @@ async function loadPlacementBody(){
     name: (a,b)=> nameCmp(a.name, b.name),
   };
   list.sort(sorters[PLACE_SORT] || sorters.count);
-  const rowsHtml = list.map(p=>{
-    const cells = groupOrder.map(g=>{
-      const n = p.byGroup[g] || 0, lv = p.lvs[g];
-      if(!n) return `<td class="pl-c pl-zero">${lv !== undefined ? `<span class="pl-lv">Lv${lv}</span>` : ''}</td>`;
-      return `<td class="pl-c ${cellClass(g, lv)}"><b>${n}</b><span class="pl-lv">${g === '（対応なし）' ? '' : lvShort(lv)}</span></td>`;
-    }).join('');
-    return `<tr><th class="pl-name"><a href="#" data-plname="${escapeAttr(p.name)}">${escapeHtml(p.name)}</a>${p.bad ? `<span class="pl-badcount">赤${p.bad}</span>` : ''}</th><td class="pl-c pl-total">${p.total}</td>${cells}</tr>`;
-  }).join('');
-  body.innerHTML = `
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-        <h2 style="margin:0;">人×工程の配置回数（${list.length}人）</h2>
-        <select id="placeSortSel" class="v-sort-select" style="max-width:150px;">
+  const lvTag = (g, lv)=> g === '（対応なし）' ? '' : lvShort(lv);
+  // ---- 表示の切り替え（人ごと／工程ごと）----
+  const modeBtns = `<div class="pl2-mode" role="tablist">
+      <button type="button" data-plmode="person" class="${PLACE_MODE==='person'?'on':''}">👤 人ごと</button>
+      <button type="button" data-plmode="group" class="${PLACE_MODE==='group'?'on':''}">🏭 工程ごと</button>
+    </div>`;
+  const legend = `<div class="pl-legend">
+      <span><i class="pl-s-bad"></i>Lv${PLACE_WARN_LV}未満・未評価</span>
+      <span><i class="pl-s-ok"></i>Lv${PLACE_WARN_LV}台</span>
+      <span><i class="pl-s-good"></i>Lv3以上</span>
+    </div>`;
+  let inner = '';
+  if(PLACE_MODE === 'group'){
+    // 工程ごと：工程を選ぶ → その工程に入った人を回数の多い順に
+    const gStats = groupOrder.map(g=>{
+      const ppl = list.filter(p=> (p.byGroup[g] || 0) > 0);
+      return { g, ppl, total: ppl.reduce((a,p)=> a + p.byGroup[g], 0), bad: ppl.filter(p=> cellClass(g, p.lvs[g]) === 'pl-s-bad').length };
+    });
+    if(!PLACE_GROUP_SEL || groupOrder.indexOf(PLACE_GROUP_SEL) === -1) PLACE_GROUP_SEL = groupOrder[0];
+    const cur = gStats.find(x=> x.g === PLACE_GROUP_SEL);
+    const ppl = cur.ppl.slice().sort((a,b)=> b.byGroup[cur.g] - a.byGroup[cur.g] || nameCmp(a.name, b.name));
+    const max = Math.max(1, ...ppl.map(p=> p.byGroup[cur.g]));
+    inner = `
+      <div class="pl2-gchips">${gStats.map(x=>`<button type="button" data-plgroup="${escapeAttr(x.g)}" class="${x.g===cur.g?'on':''}">${escapeHtml(x.g)}${x.bad ? `<em>⚠${x.bad}</em>` : ''}</button>`).join('')}</div>
+      <div class="pl2-gsum"><b>${escapeHtml(cur.g)}</b>　${ppl.length}人・のべ${cur.total}回${cur.bad ? `　<span class="pl2-red">うちLv${PLACE_WARN_LV}未満 ${cur.bad}人</span>` : ''}</div>
+      ${legend}
+      <div class="pl2-glist">${ppl.map(p=>{
+        const n = p.byGroup[cur.g], lv = p.lvs[cur.g], cls = cellClass(cur.g, lv);
+        return `<div class="pl2-grow ${cls === 'pl-s-bad' ? 'bad' : ''}">
+          <a href="#" data-plname="${escapeAttr(p.name)}" class="pl2-gname">${escapeHtml(p.name)}</a>
+          <div class="pl2-bar"><i class="${cls}" style="width:${Math.max(6, Math.round(n / max * 100))}%"></i></div>
+          <span class="pl2-gn">${n}回</span>
+          <span class="pl2-lv ${cls}">${lvTag(cur.g, lv)}</span>
+        </div>`;
+      }).join('')}</div>`;
+  } else {
+    // 人ごと：1人1枚。入った工程だけを、回数の多い順に色付きで並べる（Lvが低い所は先頭に）
+    inner = `
+      <div style="display:flex;justify-content:flex-end;margin:-2px 0 6px;">
+        <select id="placeSortSel" class="v-sort-select" style="max-width:160px;">
           <option value="count" ${PLACE_SORT==='count'?'selected':''}>回数が多い順</option>
-          <option value="bad" ${PLACE_SORT==='bad'?'selected':''}>赤が多い順</option>
+          <option value="bad" ${PLACE_SORT==='bad'?'selected':''}>⚠が多い順</option>
           <option value="name" ${PLACE_SORT==='name'?'selected':''}>苗字順</option>
         </select>
       </div>
-      <div class="pl-legend">
-        <span><i class="pl-s-bad"></i>Lv${PLACE_WARN_LV}未満・未評価</span>
-        <span><i class="pl-s-ok"></i>Lv${PLACE_WARN_LV}台</span>
-        <span><i class="pl-s-good"></i>Lv3以上</span>
-      </div>
-      <div class="pl-scroll pl-matrix"><table class="pl-table">
-        <thead><tr><th class="pl-name">氏名</th><th class="pl-total-h">計</th>${groupOrder.map(g=>`<th class="pl-gh">${escapeHtml(g)}</th>`).join('')}</tr></thead>
-        <tbody>${rowsHtml}</tbody>
-      </table></div>
-      <div class="v-count" style="margin:8px 0 0;">大きい数字＝配置回数、下の字＝その工程のスキルLv（最新の提出の平均）。色なしのマスは配置0回。氏名を押すと個人詳細が開きます。</div>
+      ${legend}
+      <div class="pl2-plist">${list.map(p=>{
+        const gs = groupOrder.filter(g=> (p.byGroup[g] || 0) > 0)
+          .sort((x,y)=> (cellClass(x, p.lvs[x]) === 'pl-s-bad' ? 0 : 1) - (cellClass(y, p.lvs[y]) === 'pl-s-bad' ? 0 : 1) || p.byGroup[y] - p.byGroup[x]);
+        return `<div class="pl2-prow">
+          <div class="pl2-phead">
+            <a href="#" data-plname="${escapeAttr(p.name)}">${escapeHtml(p.name)}</a>
+            ${p.bad ? `<span class="pl2-badge">⚠ ${p.bad}</span>` : ''}
+            <span class="pl2-total">計 <b>${p.total}</b> 回</span>
+          </div>
+          <div class="pl2-chips">${gs.map(g=>{
+            const cls = cellClass(g, p.lvs[g]);
+            return `<span class="pl2-chip ${cls}"><span class="g">${escapeHtml(g)}</span><b>${p.byGroup[g]}</b><span class="l">${lvTag(g, p.lvs[g])}</span></span>`;
+          }).join('')}</div>
+        </div>`;
+      }).join('')}</div>`;
+  }
+  body.innerHTML = `
+    <div class="card">
+      <h2 style="margin:0 0 10px;">配置回数（${list.length}人）</h2>
+      ${modeBtns}
+      ${inner}
+      <div class="v-count" style="margin:10px 0 0;">数字＝配置された回数、Lv＝その工程のスキル（最新の提出の平均）。名前を押すと個人詳細が開きます。</div>
     </div>`;
-  document.getElementById('placeSortSel').addEventListener('change', (e)=>{ PLACE_SORT = e.target.value; try{ localStorage.setItem('skillcheck_place_sort', PLACE_SORT); }catch(_){} loadPlacementBody(); });
+  const sortSel = document.getElementById('placeSortSel');
+  if(sortSel) sortSel.addEventListener('change', (e)=>{ PLACE_SORT = e.target.value; try{ localStorage.setItem('skillcheck_place_sort', PLACE_SORT); }catch(_){} loadPlacementBody(); });
+  body.querySelectorAll('[data-plmode]').forEach(b=> b.addEventListener('click', ()=>{ PLACE_MODE = b.dataset.plmode; try{ localStorage.setItem('skillcheck_place_mode', PLACE_MODE); }catch(_){} loadPlacementBody(); }));
+  body.querySelectorAll('[data-plgroup]').forEach(b=> b.addEventListener('click', ()=>{ PLACE_GROUP_SEL = b.dataset.plgroup; try{ localStorage.setItem('skillcheck_place_group', PLACE_GROUP_SEL); }catch(_){} loadPlacementBody(); }));
   body.querySelectorAll('[data-plname]').forEach(a=> a.addEventListener('click', (e)=>{ e.preventDefault(); openPersonByName(a.dataset.plname); }));
-
 }
 
 // ---------- 個人詳細の中のカード ----------
