@@ -111,6 +111,8 @@
     align-items:center;justify-content:center;}
   .v-icon-btn:active{background:rgba(255,255,255,.25);}
   header.top h1{margin:0;font-size:var(--fs-h1);font-weight:700;letter-spacing:.02em;}
+  #targetStatus:empty{display:none !important;}
+  header.top h1, header.top .sub{padding-right:96px;} /* 右上のボタン2つに字が重ならないように */
   header.top .sub{font-size:var(--fs-caption);opacity:.85;margin-top:1px;}
   .progress-wrap{display:flex;align-items:center;gap:9px;margin-top:7px; flex-wrap:wrap;}
   .ring{position:relative;width:32px;height:32px;flex:none;}
@@ -183,35 +185,27 @@
   .proc-grid{display:grid;grid-template-columns:1fr;gap:14px;}
   @media (min-width:560px){ .proc-grid{grid-template-columns:1fr 1fr;} }
   @media (min-width:860px){ .proc-grid{grid-template-columns:1fr 1fr 1fr;} }
-  .proc-card{position:relative;border:none;border-radius:18px;padding:18px 18px 16px;
-    text-align:left;cursor:pointer;font-family:inherit;min-height:128px;color:#fff;
-    background:linear-gradient(135deg, var(--pc-a), var(--pc-b));
-    box-shadow:0 6px 16px rgba(0,0,0,.14);overflow:hidden;}
-  .proc-card::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;
-    border-radius:50%;background:rgba(255,255,255,.10);}
-  .proc-card:active{filter:brightness(.94);}
-  .proc-card.pc-complete{box-shadow:0 6px 16px rgba(0,0,0,.14), inset 0 0 0 2.5px rgba(255,255,255,.85);}
-  .proc-card-sm{min-height:104px;padding:14px 16px;}
-  .proc-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;position:relative;z-index:1;}
-  .proc-icon{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.22);
-    display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;}
+  /* 工程カード：白地に工程の色を細く差す（他の画面と同じ落ち着いた見た目） */
+  .proc-card{position:relative;border:1px solid var(--border);border-radius:14px;padding:16px 16px 14px;
+    text-align:left;cursor:pointer;font-family:inherit;min-height:112px;color:var(--text);
+    background:#fff;box-shadow:inset 5px 0 0 var(--pc-a), 0 1px 3px rgba(16,24,40,.06);overflow:hidden;}
+  .proc-card:active{background:#F7F8FA;}
+  .proc-card.pc-complete{border-color:#B7E0C4;background:#F6FBF7;box-shadow:inset 5px 0 0 var(--green), 0 1px 3px rgba(16,24,40,.06);}
+  .proc-card-sm{min-height:96px;padding:13px 15px;}
+  .proc-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .proc-icon{width:36px;height:36px;border-radius:10px;background:color-mix(in srgb, var(--pc-a) 14%, #fff);
+    display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;}
   .proc-icon-sm{width:30px;height:30px;font-size:15px;border-radius:9px;}
-  .proc-name{font-size:16.5px;font-weight:800;color:#fff;margin-bottom:10px;position:relative;z-index:1;
-    text-shadow:0 1px 2px rgba(0,0,0,.15);}
-  .proc-bar-wrap{height:8px;background:rgba(255,255,255,.28);border-radius:5px;overflow:hidden;
-    margin-bottom:8px;position:relative;z-index:1;}
-  .proc-bar{height:100%;background:#fff;border-radius:5px;transition:width .2s ease;}
-  .proc-meta{font-size:13.5px;color:rgba(255,255,255,.92);position:relative;z-index:1;}
-  .proc-card .badge-complete{background:rgba(255,255,255,.95);color:var(--green);}
+  .proc-name{font-size:16.5px;font-weight:800;color:var(--navy);margin-bottom:10px;}
+  .proc-bar-wrap{height:8px;background:#EEF0F4;border-radius:5px;overflow:hidden;margin-bottom:8px;}
+  .proc-bar{height:100%;background:var(--pc-a);border-radius:5px;transition:width .2s ease;}
+  .proc-card.pc-complete .proc-bar{background:var(--green);}
+  .proc-meta{font-size:13.5px;color:var(--text-muted);}
+  .proc-card .badge-complete{background:#E3F4E8;color:var(--green);}
 
-  /* 詳細ページ上部のテーマカード（選んだ工程の色を引き継ぐ） */
-  .proc-theme-card{background:linear-gradient(135deg, var(--pc-a), var(--pc-b)) !important;
-    border:none !important;color:#fff;}
-  .proc-theme-card .empty-note, .proc-theme-card label{color:rgba(255,255,255,.85) !important;}
+  /* 詳細ページ上部のカード（選んだ工程の色を上の線で引き継ぐ） */
+  .proc-theme-card{box-shadow:inset 0 5px 0 var(--pc-a), 0 1px 3px rgba(16,24,40,.06) !important;}
   .proc-theme-hd{display:flex;align-items:center;gap:12px;margin:14px 0 10px;}
-  .proc-theme-card .gd-nav-btn{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3);color:#fff;}
-  .proc-theme-card .gd-page{color:rgba(255,255,255,.85);}
-  .proc-theme-card .v-search-input{background:rgba(255,255,255,.92);border-color:transparent;}
 
   /* 詳細ページのナビゲーション */
   .gd-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;}
@@ -238,10 +232,10 @@
   }
   .lv-btn.active{border-width:2.5px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);}
   .lv-btn.active::after{content:"✓"; font-size:12px;}
-  .lv-btn[data-lv="0"].active{background:#B0B4BA;border-color:#7D8188;color:#fff;}
-  .lv-btn[data-lv="1"].active{background:#CBBE8A;border-color:#9C8F57;color:#fff;}
-  .lv-btn[data-lv="2"].active{background:#D9A94E;border-color:#A87B22;color:#fff;}
-  .lv-btn[data-lv="3"].active{background:#8FBF6B;border-color:#5C9138;color:#fff;}
+  .lv-btn[data-lv="0"].active{background:#D0665B;border-color:#A8463C;color:#fff;}
+  .lv-btn[data-lv="1"].active{background:#DE8A47;border-color:#B0642A;color:#fff;}
+  .lv-btn[data-lv="2"].active{background:#C99A2E;border-color:#9A7212;color:#fff;}
+  .lv-btn[data-lv="3"].active{background:#5FA877;border-color:#3E8256;color:#fff;}
   .lv-btn[data-lv="4"].active{background:#2F8F5B;border-color:#1D6B40;color:#fff;}
   .lv-current{font-size:13px;font-weight:700;margin-bottom:8px;}
   .lv-current .lv-current-label{padding:2px 9px;border-radius:7px;color:#fff;}
@@ -376,7 +370,7 @@
   <a href="task-manager.html"><span class="app-nav-icon">🗂️</span><span class="app-nav-label">タスク管理</span></a>
 </nav>
 <header class="top">
-  <button id="forgetKeyBtn" class="v-icon-btn" style="left:10px;right:auto;" aria-label="この端末の合言葉を消す" title="この端末の合言葉を消す">🔒</button>
+  <button id="forgetKeyBtn" class="v-icon-btn" style="right:56px;" aria-label="この端末の合言葉を消す" title="この端末の合言葉を消す">🔒</button>
   <button id="adminToggleBtn" class="v-icon-btn" style="right:10px;" aria-label="管理者メニューを開く" title="管理者メニュー">🔧</button>
   <h1>包装工程 教育チェックシート</h1>
   <div class="sub" id="headerSub">対象者を選んで教育状況を記録します</div>
@@ -477,7 +471,7 @@
         <label for="targetInput">対象者（教育を受ける人）</label>
         <input id="targetInput" type="text" placeholder="例: 山田太郎" autocomplete="off" list="rosterList1">
         <datalist id="rosterList1"></datalist>
-        <div id="targetStatus" role="status" aria-live="polite" style="font-size:13.5px;min-height:18px;margin-top:6px;color:var(--text-muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;"></div>
+        <div id="targetStatus" role="status" aria-live="polite" style="font-size:13.5px;margin-top:6px;color:var(--text-muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;"></div>
       </div>
       <div class="field">
         <label for="lineInput">所属ライン</label>
@@ -578,7 +572,7 @@ let SHEET_WEBAPP_URL = (function(){
 })();
 
 const LV_LABELS = ["未教育","説明済み","補助あり","一人で可能","指導可能"];
-const LV_COLORS = ["#B0B4BA","#CBBE8A","#D9A94E","#8FBF6B","#2F8F5B"];
+const LV_COLORS = ["#D0665B","#DE8A47","#C99A2E","#5FA877","#2F8F5B"]; // Lv0〜1＝赤系、Lv2＝黄、Lv3〜4＝緑（閲覧・配置回数と同じ流れ）
 
 // 一括登録ツール用: 現場帳票(PTP包装・新ライン充填・新ライン包装・給袋包装・瓶カートナー)から
 // 整理した5工程・162項目。既存の項目と重複する組み合わせは、サーバー側で自動的にスキップされる。
@@ -948,7 +942,7 @@ function renderItemDetailPage(area, gname, sname){
       <div class="proc-theme-hd">
         <div class="proc-icon proc-icon-sm">${icon}</div>
         <div>
-          <div style="font-size:12px;color:rgba(255,255,255,.75);">${escapeHtml(g.name)} ・ ${evalLabel()}</div>
+          <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(g.name)} ・ ${evalLabel()}</div>
           <div class="proc-name" style="font-size:16px;">${escapeHtml(s.name)}</div>
         </div>
       </div>

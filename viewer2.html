@@ -189,6 +189,12 @@
   }
   header.top h1{margin:0;font-size:var(--fs-h1);font-weight:700;letter-spacing:.02em;}
   header.top .sub{font-size:var(--fs-caption);opacity:.85;margin-top:2px;}
+  header.top h1, header.top .sub{padding-right:96px;}
+  .v-hd-icon{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:9px;
+    border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:16px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;}
+  .v-hd-icon:active{background:rgba(255,255,255,.25);}
+  .v-hd-icon:disabled{opacity:.6;cursor:not-allowed;}
 
   main{max-width:640px;margin:0 auto;padding:var(--sp-4) var(--sp-3) 40px;}
   #detailPane{display:none;}
@@ -542,10 +548,8 @@
 <header class="top">
   <h1>スキルチェック閲覧</h1>
   <div class="sub">スキル・教育・配置をまとめて見る</div>
-  <div style="display:flex; gap:8px; margin-top:10px;">
-    <button id="settingsToggleBtn" class="v-header-settings-btn" style="margin-top:0;" aria-label="接続設定を開く">⚙️ 接続設定</button>
-    <button id="refreshDataBtn" class="v-header-settings-btn" style="margin-top:0;" aria-label="最新のデータに更新する">🔄 更新</button>
-  </div>
+  <button id="refreshDataBtn" class="v-hd-icon" style="right:56px;" aria-label="最新のデータに更新する" title="最新のデータに更新">🔄</button>
+  <button id="settingsToggleBtn" class="v-hd-icon" style="right:10px;" aria-label="接続設定を開く" title="接続設定">⚙️</button>
 </header>
 </div>
 
@@ -664,8 +668,15 @@ async function loadGroupOrderFromServer(){
 function lvColor(lv){
   if(lv === null || lv === undefined || lv === "") return "#C9CDD4";
   const n = Number(lv);
-  const stops = ["#B0B4BA","#C9C267","#E0C24C","#8FBF6B","#2F8F5B"];
+  // 配置回数の画面と同じ「赤→黄→緑」の流れ（Lv0〜1＝赤系、Lv2＝黄、Lv3〜4＝緑）
+  const stops = ["#E8A29A","#F2BE8C","#F1D36B","#8FC79E","#2F8F5B"];
   return stops[Math.max(0, Math.min(4, n))];
+}
+// 文字で出す時の色（白地でも読める濃さ）
+function lvTextColor(lv){
+  if(lv === null || lv === undefined || lv === "") return "#9AA1AC";
+  const n = Number(lv);
+  return n < 2 ? "#B42318" : (n < 3 ? "#8A5A00" : "#1A7F4B");
 }
 
 (function passwordGate(){
@@ -753,7 +764,7 @@ document.getElementById('refreshDataBtn').addEventListener('click', async ()=>{
   const btn = document.getElementById('refreshDataBtn');
   const original = btn.textContent;
   btn.disabled = true;
-  btn.textContent = '🔄 更新中...';
+  btn.textContent = '⏳';
   try{
     await loadData({ refresh:true });
   } finally {
@@ -2231,6 +2242,7 @@ function buildRadarSvg(groups, byGroup){
   // ラベル(工程名のみ、数値はチャート下の一覧に分離)
   let labels = '';
   let minX = 0, maxX = 340; // 文字がはみ出す分だけ、絵の左右を広げる
+  let minY = cy - R - 14, maxY = cy + R + 6; // 上下の余白は、文字が入る分だけにする
   groups.forEach((g,i)=>{
     const [x,y] = pt(i, R + 20);
     const angleDeg = (-90 + i * (360/n));
@@ -2241,11 +2253,12 @@ function buildRadarSvg(groups, byGroup){
     const w = String(g).length * LABEL_FS; // 文字の幅（だいたい）
     const left = anchor === 'start' ? x : (anchor === 'end' ? x - w : x - w/2);
     minX = Math.min(minX, left - 4); maxX = Math.max(maxX, left + w + 4);
+    minY = Math.min(minY, y - LABEL_FS); maxY = Math.max(maxY, y + LABEL_FS);
   });
 
   const vbW = Math.ceil(maxX - minX);
   const svg = `
-    <svg viewBox="${Math.floor(minX)} 0 ${vbW} 336" width="100%" style="max-width:${vbW}px;display:block;margin:0 auto;">
+    <svg viewBox="${Math.floor(minX)} ${Math.floor(minY)} ${vbW} ${Math.ceil(maxY - minY)}" width="100%" style="max-width:${vbW}px;display:block;margin:0 auto;">
       ${gridPolys}
       ${axisLines}
       <polygon points="${dataPolyStr}" fill="#3C7AC7" fill-opacity="0.35" stroke="#1F3864" stroke-width="2"/>
@@ -2906,10 +2919,11 @@ function renderDetail(idx, blockIdx){
   const groups = GROUP_ORDER.filter(g=>byGroup[g]).concat(Object.keys(byGroup).filter(g=>!GROUP_ORDER.includes(g)));
 
   let no = 0;
+  const hasRemarks = block.some(r=> r.remarks); // 備考が1つも無い時は、備考の列ごと出さない
   const rowsHtml = groups.map(g=>{
     const items = byGroup[g].filter(r=> !DETAIL_SHOW_INCOMPLETE_ONLY || r.lv===null || r.lv==="" || Number(r.lv)===0);
     if(!items.length) return '';
-    const groupRow = `<tr class="v-group-row"><td colspan="6">${escapeHtml(g)}</td></tr>`;
+    const groupRow = `<tr class="v-group-row"><td colspan="${hasRemarks ? 6 : 5}">${escapeHtml(g)}</td></tr>`;
     const itemRows = items.map(r=>{
       no++;
       const lv = r.lv === null || r.lv === "" ? "-" : r.lv;
@@ -2918,10 +2932,10 @@ function renderDetail(idx, blockIdx){
         <tr>
           <td class="v-c">${no}</td>
           <td>${escapeHtml(r.item)}</td>
-          <td class="v-c v-lv" style="color:${lvColor(r.lv)}">${lv}</td>
-          <td class="v-c"><span class="sd-badge ${sdClass}">${r.sd || '無'}</span></td>
+          <td class="v-c v-lv" style="color:${lvTextColor(r.lv)}">${lv}</td>
+          <td class="v-c">${r.sd && r.sd !== '無' ? `<span class="sd-badge sd-yes">${escapeHtml(r.sd)}</span>` : ''}</td>
           <td class="v-bar">${vBar(r.lv)}</td>
-          <td class="v-remarks">${r.remarks ? escapeHtml(r.remarks) : ''}</td>
+          ${hasRemarks ? `<td class="v-remarks">${r.remarks ? escapeHtml(r.remarks) : ''}</td>` : ''}
         </tr>`;
     }).join('');
     return groupRow + itemRows;
@@ -2943,7 +2957,7 @@ function renderDetail(idx, blockIdx){
         <div class="detail-hd" style="margin-bottom:0;">
           <div class="n">${escapeHtml(p.name)}</div>
           <div class="meta">${escapeHtml(line) || '所属未記入'}　${date || ''}${tenureText ? '　'+tenureText : ''}</div>
-          <div class="meta" style="margin-top:4px;">総合平均レベル: <b class="num">${avg === null ? '-' : avg}</b>　　指導経験のある項目数: <b class="num">${shidoCount} / ${block.length}</b> 項目</div>
+          <div class="meta" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 18px;"><span>平均レベル <b class="num" style="font-size:16px;color:${lvTextColor(avg)};">${avg === null ? '-' : avg}</b></span><span>指導経験 <b class="num">${shidoCount}</b> / ${block.length} 項目</span></div>
           ${historySelectHtml}
         </div>
         <button id="pdfBtn" class="v-pdf-btn">📄 PDFで保存</button>
@@ -3002,7 +3016,7 @@ function renderDetail(idx, blockIdx){
       <table class="v-table">
         <colgroup>
           <col class="v-col-no"><col class="v-col-item"><col class="v-col-lv">
-          <col class="v-col-sd"><col class="v-col-bar"><col class="v-col-remarks">
+          <col class="v-col-sd"><col class="v-col-bar">${hasRemarks ? '<col class="v-col-remarks">' : ''}
         </colgroup>
         <thead>
           <tr>
@@ -3011,7 +3025,7 @@ function renderDetail(idx, blockIdx){
             <th class="v-c">Lv</th>
             <th class="v-c">指導</th>
             <th>達成度</th>
-            <th>備考</th>
+            ${hasRemarks ? '<th>備考</th>' : ''}
           </tr>
         </thead>
         <tbody>${rowsHtml || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">該当する項目はありません</td></tr>'}</tbody>

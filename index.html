@@ -83,6 +83,8 @@
     border-top:none;border-radius:0 0 var(--radius) var(--radius);
     box-shadow:0 6px 14px rgba(0,0,0,.12);}
   header.top h1{margin:0;font-size:var(--fs-h1);font-weight:700;letter-spacing:.02em;}
+  #prevStatus:empty{display:none !important;}
+  header.top h1, header.top .sub{padding-right:96px;} /* 右上のボタン2つに字が重ならないように */
   header.top .sub{font-size:var(--fs-caption);opacity:.85;margin-top:1px;}
   .progress-wrap{display:flex;align-items:center;gap:9px;margin-top:7px;}
   .ring{position:relative;width:32px;height:32px;flex:none;}
@@ -174,10 +176,10 @@
   .lv-btn:focus-visible{outline:2.5px solid var(--blue);outline-offset:2px;}
   .lv-btn.active{border-width:2.5px;}
   .lv-btn.active::after{content:"✓";font-size:10px;}
-  .lv-btn.active[data-lv="0"]{background:#B0B4BA;border-color:#7D8188;color:#fff;}
-  .lv-btn.active[data-lv="1"]{background:#CBBE8A;border-color:#9C8F57;color:#fff;}
-  .lv-btn.active[data-lv="2"]{background:#D9A94E;border-color:#A87B22;color:#fff;}
-  .lv-btn.active[data-lv="3"]{background:#8FBF6B;border-color:#5C9138;color:#fff;}
+  .lv-btn.active[data-lv="0"]{background:#D0665B;border-color:#A8463C;color:#fff;}
+  .lv-btn.active[data-lv="1"]{background:#DE8A47;border-color:#B0642A;color:#fff;}
+  .lv-btn.active[data-lv="2"]{background:#C99A2E;border-color:#9A7212;color:#fff;}
+  .lv-btn.active[data-lv="3"]{background:#5FA877;border-color:#3E8256;color:#fff;}
   .lv-btn.active[data-lv="4"]{background:#2F8F5B;border-color:#1D6B40;color:#fff;}
   .sub-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
   .sub-label{font-size:12.5px;color:var(--text-muted);flex:none;width:60px;}
@@ -348,7 +350,7 @@
       <label for="empName">氏名</label>
       <input id="empName" type="text" placeholder="例: 山田太郎" autocomplete="off" list="empNameList">
       <datalist id="empNameList"></datalist>
-      <div id="prevStatus" role="status" aria-live="polite" style="font-size:13.5px;min-height:18px;margin-top:6px;color:var(--text-muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;"></div>
+      <div id="prevStatus" role="status" aria-live="polite" style="font-size:13.5px;margin-top:6px;color:var(--text-muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;"></div>
     </div>
     <div class="field">
       <label for="empLine">所属ライン</label>
