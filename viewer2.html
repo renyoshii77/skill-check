@@ -488,7 +488,55 @@
   .pl-s-good{background:#E3F4E8;} .pl-s-good b{color:#1A7F4B;}
   .pl-s-none{background:#F1F3F6;}
   .pl-badcount{display:inline-block; margin-left:4px; font-size:10.5px; font-weight:700; color:#B42318; background:#FDE8E6; border-radius:5px; padding:0 5px; vertical-align:1px;}
-  .pl2-mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;}
+  .pl2-mode{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 12px;}
+  .pl4-style{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:9px;overflow:hidden;margin:4px 0 8px;}
+  .pl4-style button{border:0;background:#fff;padding:7px 12px;font-size:13px;color:var(--text-muted);cursor:pointer;}
+  .pl4-style button.on{background:var(--navy);color:#fff;font-weight:700;}
+  .pl4-wrap{overflow:auto;max-height:72vh;border:1px solid var(--border);border-radius:10px;-webkit-overflow-scrolling:touch;}
+  .pl4{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%;}
+  .pl4 th, .pl4 td{border-right:1px solid #E6E9EF;border-bottom:1px solid #E6E9EF;padding:5px 6px;white-space:nowrap;text-align:center;vertical-align:middle;}
+  .pl4 thead th{position:sticky;top:0;z-index:2;background:#1F3864;color:#fff;font-size:12px;font-weight:700;}
+  .pl4 .pl4-place{position:sticky;left:0;z-index:1;background:#fff;text-align:left;min-width:92px;max-width:120px;white-space:normal;box-shadow:1px 0 0 #D5DAE3;}
+  .pl4 thead .pl4-place{z-index:3;background:#1F3864;}
+  .pl4-place b{display:block;font-size:13px;line-height:1.3;}
+  .pl4-place small{font-size:10.5px;color:var(--text-faint);font-weight:400;}
+  .pl4-team th{position:sticky;left:0;text-align:left;background:#EEF1F6;color:var(--navy);font-size:12.5px;font-weight:800;padding:4px 8px;}
+  .pl4-content{text-align:left !important;white-space:normal !important;min-width:110px;max-width:170px;font-size:11.5px;color:var(--text-muted);}
+  .pl4-num{min-width:32px;font-weight:700;color:var(--text);}
+  .pl4-short{background:#FDE8E6;color:#B42318 !important;}
+  .pl4-slot{min-width:70px;}
+  .pl4-slot a{display:block;font-weight:700;color:var(--text);text-decoration:none;font-size:13px;}
+  .pl4-slot i{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:var(--navy);border-radius:3px;padding:0 3px;margin-right:3px;vertical-align:1px;}
+  .pl4-slot small{display:block;font-size:10.5px;color:#4B5563;}
+  .pl4-slot.pl-s-bad small{color:#B42318;font-weight:700;}
+  tr.pl4-empty th, tr.pl4-empty td{color:var(--text-faint);}
+  tr.pl4-empty .pl4-place{background:#FAFBFC;}
+  .pl4-shortb{display:inline-block;font-style:normal;font-size:11.5px;font-weight:700;color:#B42318;background:#FDE8E6;border-radius:5px;padding:0 6px;margin-top:3px;}
+  .pl3-content{display:block;font-size:11.5px;color:var(--text-muted);margin-top:3px;line-height:1.35;}
+  .pl4-off{margin-top:12px;display:flex;flex-direction:column;gap:8px;font-size:13px;}
+  .pl4-off > div{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;}
+  .pl4-off b{font-size:12.5px;color:var(--text-muted);margin-right:4px;}
+  .pl4-off span{background:#F1F3F6;border-radius:6px;padding:2px 8px;}
+  .pl3-nav{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;margin:0 0 8px;}
+  .pl3-nav button{min-height:42px;padding:0 12px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--navy);font-size:13.5px;font-weight:700;cursor:pointer;}
+  .pl3-nav button:disabled{opacity:.35;cursor:default;}
+  .pl3-date{position:relative;display:flex;align-items:center;justify-content:center;min-height:42px;border:1.5px solid var(--navy);border-radius:9px;font-size:16px;font-weight:800;color:var(--navy);cursor:pointer;}
+  .pl3-date input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;}
+  .pl3-sum{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text-muted);margin:0 0 8px;}
+  .pl3-sum b{color:var(--text);font-size:16px;}
+  .pl3-sum > span{flex:1;min-width:0;}
+  .pl3-today{flex:none;white-space:nowrap;margin-left:auto;border:1px solid var(--border);background:#fff;border-radius:16px;padding:4px 12px;font-size:12.5px;color:var(--navy);cursor:pointer;}
+  .pl3-team{margin-top:12px;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+  .pl3-team-h{display:flex;justify-content:space-between;background:#F4F6FA;padding:8px 12px;font-weight:800;color:var(--navy);font-size:14.5px;}
+  .pl3-team-h span{font-weight:400;color:var(--text-muted);font-size:13px;}
+  .pl3-row{display:grid;grid-template-columns:minmax(84px,32%) 1fr;gap:8px;padding:9px 12px;border-top:1px solid #EEF0F4;align-items:start;}
+  .pl3-place b{display:block;font-size:14px;color:var(--text);line-height:1.35;}
+  .pl3-place small{display:block;font-size:11px;color:var(--text-faint);}
+  .pl3-people{display:flex;flex-wrap:wrap;gap:5px;}
+  .pl3-chip{display:inline-flex;align-items:baseline;gap:4px;padding:4px 9px;border-radius:8px;font-size:14px;font-weight:700;color:var(--text);text-decoration:none;border:1px solid rgba(0,0,0,.05);}
+  .pl3-chip small{font-size:11px;font-weight:600;color:#4B5563;}
+  .pl3-chip.pl-s-bad small{color:#B42318;font-weight:700;}
+  .pl3-chip i{font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:var(--navy);border-radius:4px;padding:0 4px;align-self:center;}
   .pl2-mode button{min-height:42px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--text-muted);font-size:14px;font-weight:700;cursor:pointer;}
   .pl2-mode button.on{background:var(--navy);color:#fff;border-color:var(--navy);}
   .pl2-plist{display:flex;flex-direction:column;}
@@ -1053,7 +1101,7 @@ function renderList(){
           <button id="heatmapBtn" class="v-tool">🗺️<span>ヒートマップ</span></button>
           <button id="instructorSearchBtn" class="v-tool">🧑‍🏫<span>指導できる人</span></button>
           <button id="processCapabilityBtn" class="v-tool">🧑‍🤝‍🧑<span>工程の対応人数</span></button>
-          <button id="placementBtn" class="v-tool">🗓️<span>配置回数</span></button>
+          <button id="placementBtn" class="v-tool">🗓️<span>配置表・配置回数</span></button>
         </div>
         <div class="v-tool-sec">教育</div>
         <div class="v-tool-grid">
@@ -3437,7 +3485,7 @@ function personGroupLv(name){
   return out;
 }
 let PLACE_SORT = (()=>{ try{ return localStorage.getItem('skillcheck_place_sort') || 'count'; }catch(_){ return 'count'; } })();
-let PLACE_MODE = (()=>{ try{ return localStorage.getItem('skillcheck_place_mode') || 'person'; }catch(_){ return 'person'; } })();
+let PLACE_MODE = (()=>{ try{ return localStorage.getItem('skillcheck_place_mode') || 'day'; }catch(_){ return 'day'; } })();
 let PLACE_GROUP_SEL = (()=>{ try{ return localStorage.getItem('skillcheck_place_group') || ''; }catch(_){ return ''; } })();
 const PLACE_WARN_LV = 2; // Lv2＝一人で作業できる。これ未満（または未評価）で配置されていたら注意を出す
 function placeLvText(lv){ return lv === undefined || lv === null ? '未評価' : 'Lv' + lv; }
@@ -3458,8 +3506,8 @@ function renderPlacementView(){
   pane.innerHTML = `
     <div class="backbar" role="button" tabindex="0" id="backBtnPlace"><div class="arrow"></div><span>一覧に戻る</span></div>
     <div class="card" style="margin-bottom:10px;">
-      <h2>🗓️ 配置回数とスキル</h2>
-      <div class="v-intro">業務日誌から数えた配置回数と、その工程のスキルLvを並べています。<b style="color:#B42318;">赤</b>＝Lv${PLACE_WARN_LV}未満・未評価なのに配置されている所。</div>
+      <h2>🗓️ 配置表・配置回数</h2>
+      <div class="v-intro">取り込んだ業務日誌から、日ごとの配置表と、人・工程ごとの配置回数を見られます。<b style="color:#B42318;">赤</b>＝Lv${PLACE_WARN_LV}未満・未評価なのに配置されている所。</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <label style="font-size:13px;color:var(--text-muted);">期間</label>${placePeriodSelectHtml('placePeriodSel')}
       </div>
@@ -3479,9 +3527,176 @@ function renderPlacementView(){
   document.getElementById('placeFile').addEventListener('change', (e)=>{ const f = e.target.files && e.target.files[0]; e.target.value = ''; if(f) startPlacementImport(f); });
   loadPlacementBody();
 }
+function placeModeBtns(){
+  return `<div class="pl2-mode" role="tablist">
+      <button type="button" data-plmode="day" class="${PLACE_MODE==='day'?'on':''}">📋 配置表</button>
+      <button type="button" data-plmode="person" class="${PLACE_MODE==='person'?'on':''}">👤 人ごと</button>
+      <button type="button" data-plmode="group" class="${PLACE_MODE==='group'?'on':''}">🏭 工程ごと</button>
+    </div>`;
+}
+function bindPlaceModeBtns(root){
+  root.querySelectorAll('[data-plmode]').forEach(b=> b.addEventListener('click', ()=>{ PLACE_MODE = b.dataset.plmode; try{ localStorage.setItem('skillcheck_place_mode', PLACE_MODE); }catch(_){} loadPlacementBody(); }));
+}
+// ---------- 1日分の配置表（業務日誌の「02_配置」と同じ並び）----------
+let PLACE_DAY = '';
+const PL_WEEK = ['日','月','火','水','木','金','土'];
+function plDayLabel(ymd){
+  if(!ymd) return '';
+  const d = new Date(ymd + 'T00:00:00');
+  return (d.getMonth()+1) + '月' + d.getDate() + '日（' + PL_WEEK[d.getDay()] + '）';
+}
+let PLACE_DAY_STYLE = (()=>{ try{ return localStorage.getItem('skillcheck_place_daystyle') || 'sheet'; }catch(_){ return 'sheet'; } })();
+function plCellInfo(name, g){
+  const lv = g ? (personGroupLv(name) || {})[g] : undefined;
+  const cls = !g ? 'pl-s-none' : (lv === undefined || lv === null || lv < PLACE_WARN_LV) ? 'pl-s-bad' : (lv < 3 ? 'pl-s-ok' : 'pl-s-good');
+  return { lv, cls, lvText: g ? (lv === undefined || lv === null ? '未評価' : 'Lv' + lv) : '' };
+}
+// 業務日誌「02_配置」と同じ形の表
+function plSheetHtml(sheet, counter){
+  const rows = sheet.rows || [];
+  let maxSlot = 0; rows.forEach(r=> r.slots.forEach((n, i)=>{ if(n) maxSlot = Math.max(maxSlot, i + 1); }));
+  maxSlot = Math.max(maxSlot, 4);
+  const hasContent = rows.some(r=> r.content);
+  const nameCell = (n, g, isLeader)=>{
+    if(!n) return '<td class="pl4-slot"></td>';
+    const x = plCellInfo(n, g); if(x.cls === 'pl-s-bad') counter.warn++;
+    return `<td class="pl4-slot ${x.cls}"><a href="#" data-plname="${escapeAttr(n)}">${isLeader ? '<i>L</i>' : ''}${escapeHtml(n)}</a>${x.lvText ? `<small>${x.lvText}</small>` : ''}</td>`;
+  };
+  let lastTeam = null;
+  const body = rows.map(r=>{
+    const g = placeGroupOf(r.code, r.place, r.team);
+    const n = r.slots.filter(Boolean).length;
+    const need = r.need === '' || isNaN(Number(r.need)) ? null : Number(r.need);
+    const short = need === null ? '' : need - n;
+    counter.placed += n;
+    const teamRow = r.team !== lastTeam ? `<tr class="pl4-team"><th colspan="${4 + (hasContent ? 1 : 0) + maxSlot}">${escapeHtml(r.team || '')}</th></tr>` : '';
+    lastTeam = r.team;
+    return teamRow + `<tr class="${n ? '' : 'pl4-empty'}">
+      <th class="pl4-place"><b>${escapeHtml(r.place)}</b><small>${escapeHtml(r.code)}</small></th>
+      ${hasContent ? `<td class="pl4-content">${escapeHtml(r.content)}</td>` : ''}
+      <td class="pl4-num">${need === null ? '' : need}</td><td class="pl4-num">${n || ''}</td>
+      <td class="pl4-num ${short > 0 ? 'pl4-short' : ''}">${short === '' ? '' : short}</td>
+      ${r.slots.slice(0, maxSlot).concat(Array(Math.max(0, maxSlot - r.slots.length)).fill('')).map(nm=> nameCell(nm, g, nm && nm === r.leader)).join('')}
+    </tr>`;
+  }).join('');
+  return `<div class="pl4-wrap"><table class="pl4">
+    <thead><tr><th class="pl4-place">作業場</th>${hasContent ? '<th>作業内容</th>' : ''}<th>必要</th><th>配置</th><th>あと</th>${Array.from({length:maxSlot}, (_, i)=> `<th>枠${i+1}</th>`).join('')}</tr></thead>
+    <tbody>${body}</tbody></table></div>`;
+}
+// スマホで縦に並べる形（同じ中身）
+function plSheetCardsHtml(sheet, counter){
+  let lastTeam = null; let html = '';
+  (sheet.rows || []).forEach(r=>{
+    const names = r.slots.filter(Boolean);
+    const need = r.need === '' || isNaN(Number(r.need)) ? null : Number(r.need);
+    const short = need === null ? 0 : need - names.length;
+    if(!names.length && !(short > 0)) return; // 誰もいなくて人も要らない作業場は省く
+    if(r.team !== lastTeam){ html += `${lastTeam !== null ? '</div>' : ''}<div class="pl3-team"><div class="pl3-team-h">${escapeHtml(r.team || 'その他')}</div>`; lastTeam = r.team; }
+    const g = placeGroupOf(r.code, r.place, r.team);
+    counter.placed += names.length;
+    html += `<div class="pl3-row">
+      <div class="pl3-place"><b>${escapeHtml(r.place)}</b><small>${escapeHtml(r.code)}${need !== null ? `　${names.length}/${need}人` : ''}</small>${short > 0 ? `<em class="pl4-shortb">あと${short}人</em>` : ''}${r.content ? `<span class="pl3-content">${escapeHtml(r.content)}</span>` : ''}</div>
+      <div class="pl3-people">${names.map(n=>{ const x = plCellInfo(n, g); if(x.cls === 'pl-s-bad') counter.warn++;
+        return `<a href="#" data-plname="${escapeAttr(n)}" class="pl3-chip ${x.cls}">${n === r.leader ? '<i>L</i>' : ''}${escapeHtml(n)}${x.lvText ? `<small>${x.lvText}</small>` : ''}</a>`; }).join('')}</div>
+    </div>`;
+  });
+  return html + (lastTeam !== null ? '</div>' : '');
+}
+function plOffHtml(sheet){
+  const off = (sheet.marks || []); const un = sheet.unplaced || [];
+  if(!off.length && !un.length) return '';
+  const byMark = {}; off.forEach(m=> (byMark[m.mark] = byMark[m.mark] || []).push(m.name));
+  return `<div class="pl4-off">
+    ${Object.keys(byMark).map(k=> `<div><b>${escapeHtml(k)}（${byMark[k].length}名）</b>${byMark[k].map(n=> `<span>${escapeHtml(n)}</span>`).join('')}</div>`).join('')}
+    ${un.length ? `<div><b>未配置（${un.length}名）</b>${un.map(n=> `<span>${escapeHtml(n)}</span>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+async function loadPlacementDay(){
+  const body = document.getElementById('placeBody');
+  if(!body) return;
+  body.innerHTML = `<div class="card">${placeModeBtns()}<div class="empty-note">読み込み中...</div></div>`;
+  bindPlaceModeBtns(body);
+  let data;
+  try{
+    const res = await fetchWithTimeout(SHEET_WEBAPP_URL + '?action=placementDay' + (PLACE_DAY ? '&date=' + PLACE_DAY : ''), { method:'GET' }, 30000);
+    data = JSON.parse(await res.text());
+    if(data.status !== 'ok') throw new Error(data.message || '読み込みに失敗しました');
+  }catch(e){
+    body.innerHTML = `<div class="card">${placeModeBtns()}<div class="empty-note">読み込めませんでした: ${escapeHtml(e.message || String(e))}</div></div>`;
+    bindPlaceModeBtns(body); return;
+  }
+  if(!document.getElementById('placeBody') || PLACE_MODE !== 'day') return;
+  PLACE_DAY = data.date || '';
+  const note = document.getElementById('placeRangeNote');
+  if(note) note.textContent = data.first ? `取り込み済み：${data.first} 〜 ${data.last}` : 'まだ業務日誌が取り込まれていません。上のボタンから取り込んでください。';
+  // 係 → 作業場 の順にまとめる（業務日誌に書いてある順のまま）
+  const teams = []; const byTeam = {};
+  data.rows.forEach(r=>{
+    const t = r.team || 'その他';
+    if(!byTeam[t]){ byTeam[t] = { name: t, places: [], byPlace: {} }; teams.push(byTeam[t]); }
+    const T = byTeam[t], k = r.code + '|' + r.place;
+    if(!T.byPlace[k]){ T.byPlace[k] = { code: r.code, place: r.place, team: r.team, people: [] }; T.places.push(T.byPlace[k]); }
+    T.byPlace[k].people.push(r);
+  });
+  let warn = 0;
+  let sheetHtml = '', sheetSum = '';
+  if(data.sheet && (data.sheet.rows || []).length){
+    const counter = { warn: 0, placed: 0 };
+    sheetHtml = `<div class="pl4-style">
+        <button type="button" data-plstyle="sheet" class="${PLACE_DAY_STYLE==='sheet'?'on':''}">業務日誌の形</button>
+        <button type="button" data-plstyle="card" class="${PLACE_DAY_STYLE==='card'?'on':''}">縦に並べる</button>
+      </div>` + (PLACE_DAY_STYLE === 'card' ? plSheetCardsHtml(data.sheet, counter) : plSheetHtml(data.sheet, counter)) + plOffHtml(data.sheet);
+    const offN = (data.sheet.marks || []).filter(m=> m.mark !== '半').length;
+    sheetSum = `配置 <b>${counter.placed}</b>名${offN ? `／休 ${offN}名` : ''}${(data.sheet.unplaced || []).length ? `／未配置 ${(data.sheet.unplaced || []).length}名` : ''}`
+      + (counter.warn ? `　<span class="pl2-red">⚠ Lv${PLACE_WARN_LV}未満・未評価 ${counter.warn}人</span>` : '');
+  }
+  const teamHtml = sheetHtml ? '' : teams.map(T=>`
+    <div class="pl3-team">
+      <div class="pl3-team-h">${escapeHtml(T.name)}<span>${T.places.reduce((a,p)=> a + p.people.length, 0)}人</span></div>
+      ${T.places.map(P=>{
+        const g = placeGroupOf(P.code, P.place, P.team);
+        return `<div class="pl3-row">
+          <div class="pl3-place"><b>${escapeHtml(P.place || P.code)}</b>${P.code && P.place ? `<small>${escapeHtml(P.code)}</small>` : ''}</div>
+          <div class="pl3-people">${P.people.map(r=>{
+            const lv = g ? (personGroupLv(r.name) || {})[g] : undefined;
+            const cls = !g ? 'pl-s-none' : (lv === undefined || lv === null || lv < PLACE_WARN_LV) ? 'pl-s-bad' : (lv < 3 ? 'pl-s-ok' : 'pl-s-good');
+            if(cls === 'pl-s-bad') warn++;
+            return `<a href="#" data-plname="${escapeAttr(r.name)}" class="pl3-chip ${cls}">${r.leader ? '<i title="リーダー">L</i>' : ''}${escapeHtml(r.name)}${g ? `<small>${lv === undefined || lv === null ? '未評価' : 'Lv' + lv}</small>` : ''}</a>`;
+          }).join('')}</div>
+        </div>`;
+      }).join('')}
+    </div>`).join('');
+  const total = data.rows.length;
+  body.innerHTML = `
+    <div class="card">
+      ${placeModeBtns()}
+      <div class="pl3-nav">
+        <button type="button" id="plDayPrev" ${data.prev ? '' : 'disabled'}>‹ 前の日</button>
+        <label class="pl3-date"><span>${escapeHtml(plDayLabel(PLACE_DAY) || '日付を選ぶ')}</span><input type="date" id="plDayInput" value="${escapeAttr(PLACE_DAY)}"></label>
+        <button type="button" id="plDayNext" ${data.next ? '' : 'disabled'}>次の日 ›</button>
+      </div>
+      <div class="pl3-sum"><span>${sheetSum || (total ? `配置 <b>${total}</b>人${warn ? `　<span class="pl2-red">⚠ Lv${PLACE_WARN_LV}未満・未評価 ${warn}人</span>` : ''}` : '')}</span>
+        <button type="button" id="plDayToday" class="pl3-today">今日</button></div>
+      ${total ? `<div class="pl-legend">
+        <span><i class="pl-s-bad"></i>Lv${PLACE_WARN_LV}未満・未評価</span><span><i class="pl-s-ok"></i>Lv${PLACE_WARN_LV}台</span><span><i class="pl-s-good"></i>Lv3以上</span><span><b style="color:var(--navy);">L</b> リーダー</span>
+      </div>${sheetHtml || teamHtml}${sheetHtml ? '' : '<div class="v-count" style="margin-top:8px;">※ 業務日誌をもう一度取り込むと、業務日誌と同じ形（作業内容・必要人数・休み・未配置つき）で見られます。</div>'}` : `<div class="empty-note" style="padding:24px 0;">${PLACE_DAY ? 'この日の配置は取り込まれていません' : 'まだ業務日誌が取り込まれていません'}</div>`}
+      <div class="v-count" style="margin:10px 0 0;">取り込んだ業務日誌の「02_配置」をそのまま表示しています。名前の横の字＝その工程のスキルLv。名前を押すと個人詳細が開きます。</div>
+    </div>`;
+  bindPlaceModeBtns(body);
+  const go = (d)=>{ if(d){ PLACE_DAY = d; loadPlacementDay(); } };
+  document.getElementById('plDayPrev').addEventListener('click', ()=> go(data.prev));
+  document.getElementById('plDayNext').addEventListener('click', ()=> go(data.next));
+  document.getElementById('plDayInput').addEventListener('change', (e)=> go(e.target.value));
+  document.getElementById('plDayToday').addEventListener('click', ()=>{ PLACE_DAY = ''; loadPlacementDay(); });
+  body.querySelectorAll('[data-plstyle]').forEach(b=> b.addEventListener('click', ()=>{ PLACE_DAY_STYLE = b.dataset.plstyle; try{ localStorage.setItem('skillcheck_place_daystyle', PLACE_DAY_STYLE); }catch(_){} loadPlacementDay(); }));
+  body.querySelectorAll('[data-plname]').forEach(a=> a.addEventListener('click', (e)=>{ e.preventDefault(); openPersonByName(a.dataset.plname); }));
+}
+
 async function loadPlacementBody(){
   const body = document.getElementById('placeBody');
   if(!body) return;
+  if(PLACE_MODE === 'day') return loadPlacementDay();
   body.innerHTML = '<div class="card"><div class="empty-note">読み込み中...</div></div>';
   let data;
   try{ data = await fetchPlacements(); }
@@ -3520,10 +3735,7 @@ async function loadPlacementBody(){
   list.sort(sorters[PLACE_SORT] || sorters.count);
   const lvTag = (g, lv)=> g === '（対応なし）' ? '' : lvShort(lv);
   // ---- 表示の切り替え（人ごと／工程ごと）----
-  const modeBtns = `<div class="pl2-mode" role="tablist">
-      <button type="button" data-plmode="person" class="${PLACE_MODE==='person'?'on':''}">👤 人ごと</button>
-      <button type="button" data-plmode="group" class="${PLACE_MODE==='group'?'on':''}">🏭 工程ごと</button>
-    </div>`;
+  const modeBtns = placeModeBtns();
   const legend = `<div class="pl-legend">
       <span><i class="pl-s-bad"></i>Lv${PLACE_WARN_LV}未満・未評価</span>
       <span><i class="pl-s-ok"></i>Lv${PLACE_WARN_LV}台</span>
@@ -3589,7 +3801,7 @@ async function loadPlacementBody(){
     </div>`;
   const sortSel = document.getElementById('placeSortSel');
   if(sortSel) sortSel.addEventListener('change', (e)=>{ PLACE_SORT = e.target.value; try{ localStorage.setItem('skillcheck_place_sort', PLACE_SORT); }catch(_){} loadPlacementBody(); });
-  body.querySelectorAll('[data-plmode]').forEach(b=> b.addEventListener('click', ()=>{ PLACE_MODE = b.dataset.plmode; try{ localStorage.setItem('skillcheck_place_mode', PLACE_MODE); }catch(_){} loadPlacementBody(); }));
+  bindPlaceModeBtns(body);
   body.querySelectorAll('[data-plgroup]').forEach(b=> b.addEventListener('click', ()=>{ PLACE_GROUP_SEL = b.dataset.plgroup; try{ localStorage.setItem('skillcheck_place_group', PLACE_GROUP_SEL); }catch(_){} loadPlacementBody(); }));
   body.querySelectorAll('[data-plname]').forEach(a=> a.addEventListener('click', (e)=>{ e.preventDefault(); openPersonByName(a.dataset.plname); }));
 }
@@ -3688,7 +3900,9 @@ function parseNisshi(XLSX, wb){
   const iDate = H.findIndex(h=> h.indexOf('日付') === 0);
   const iCode = H.indexOf('コード'), iPlace = H.indexOf('作業場'), iTeam = H.indexOf('係'), iLeader = H.indexOf('リーダー');
   const slotIdx = H.map((h, i)=> /^枠\d+$/.test(h) ? i : -1).filter(i=> i !== -1);
+  const iContent = H.indexOf('作業内容'), iNeed = H.indexOf('必要');
   const days = {}; const unknownSigns = {}; let total = 0;
+  const layouts = {}; // 業務日誌と同じ形で見せるための「その日の表」（空の作業場も含めて、並び順のまま）
   const diag = { sheet: place.sheet, placeRows: 0, datedRows: 0, filledCells: 0, dates: new Set() };
   for(let r = place.r + 1; r < place.aoa.length; r++){
     const row = place.aoa[r];
@@ -3703,6 +3917,12 @@ function parseNisshi(XLSX, wb){
     // コード列が無い・空のときは「係／作業場」を代わりに使う（瓶とPTPのカートナーを分けるため）
     const code = (iCode === -1 ? '' : String(row[iCode] || '').trim()) || (team ? team + '／' + pl : pl);
     const leader = iLeader === -1 ? '' : String(row[iLeader] || '').trim();
+    (layouts[date] = layouts[date] || []).push({
+      code: iCode === -1 ? '' : String(row[iCode] || '').trim(), place: pl, team,
+      content: iContent === -1 ? '' : String(row[iContent] || '').trim().slice(0, 200),
+      need: iNeed === -1 ? '' : String(row[iNeed] === null || row[iNeed] === undefined ? '' : row[iNeed]).trim().slice(0, 10),
+      slots: slotIdx.map(i=> String(row[i] || '').trim()), leader,
+    });
     const seen = new Set();
     slotIdx.forEach(i=>{
       const sg = String(row[i] || '').trim();
@@ -3714,7 +3934,37 @@ function parseNisshi(XLSX, wb){
       total++;
     });
   }
-  return { days, total, unknownSigns, sheet: place.sheet, diag };
+  // 03_有給カレンダー：日付ごとの「休・半・×」
+  const marks = {}; // date -> [{sign, name, mark}]
+  const allPeople = []; // [{sign, name}]
+  const sh = signs.aoa[signs.r] || [];
+  const dateCols = [];
+  sh.forEach((v, c)=>{ if(c !== iN && c !== iS){ const d = plDate(XLSX, v); if(d) dateCols.push([c, d]); } });
+  for(let r = signs.r + 1; r < signs.aoa.length; r++){
+    const nm = String(signs.aoa[r][iN] || '').trim(), sg = String(signs.aoa[r][iS] || '').trim();
+    if(!nm) continue;
+    allPeople.push({ sign: sg, name: nm });
+    dateCols.forEach(([c, d])=>{
+      const m = String(signs.aoa[r][c] || '').trim();
+      if(m) (marks[d] = marks[d] || []).push({ sign: sg, name: nm, mark: m.slice(0, 4) });
+    });
+  }
+  return { days, total, unknownSigns, sheet: place.sheet, diag, layouts, marks, allPeople, signToName };
+}
+// 取り込む日の「表」を、名前に置き換えて作る（サイン → 氏名 → スキルチェックの名前）
+function plBuildSheets(pend){
+  const P = pend.parsed; const toName = (sg)=>{ if(!sg) return ''; const nm = P.signToName[sg]; return nm ? (pend.resolved[nm] || nm) : sg; };
+  const out = {};
+  pend.dates.forEach(d=>{
+    const rows = (P.layouts[d] || []).map(r=> ({ code: r.code, place: r.place, team: r.team, content: r.content, need: r.need,
+      slots: r.slots.map(toName), leader: toName(r.leader) }));
+    const placed = new Set(); rows.forEach(r=> r.slots.forEach(n=> n && placed.add(n)));
+    const mk = (P.marks[d] || []).map(m=> ({ name: pend.resolved[m.name] || m.name, mark: m.mark }));
+    const off = new Set(mk.filter(m=> m.mark !== '半').map(m=> m.name));
+    const unplaced = P.allPeople.map(x=> pend.resolved[x.name] || x.name).filter(n=> !placed.has(n) && !off.has(n));
+    out[d] = { rows, marks: mk, unplaced };
+  });
+  return out;
 }
 // スキルチェック側の氏名と突き合わせる
 const PLACE_NAMEMAP_KEY = 'skillcheck_place_namemap';
@@ -3998,7 +4248,7 @@ async function doPlacementImport(){
   btn.disabled = true; msg.className = 'v-admin-msg'; msg.textContent = '取り込み中...';
   try{
     const res = await fetchWithTimeout(SHEET_WEBAPP_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action:'importPlacements', adminKey: getAdminKey(), days }) }, 60000);
+      body: JSON.stringify({ action:'importPlacements', adminKey: getAdminKey(), days, sheets: plBuildSheets(pend) }) }, 60000);
     const data = JSON.parse(await res.text());
     if(data.status !== 'ok') throw new Error(data.message || '取り込みに失敗しました');
     PLACE_PENDING = null;
