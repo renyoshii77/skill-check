@@ -489,6 +489,31 @@
   .pl-s-none{background:#F1F3F6;}
   .pl-badcount{display:inline-block; margin-left:4px; font-size:10.5px; font-weight:700; color:#B42318; background:#FDE8E6; border-radius:5px; padding:0 5px; vertical-align:1px;}
   .pl2-mode{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 12px;}
+  .pl5-paper{border:1.5px solid #2B2F36;border-radius:4px;background:#fff;padding:0;overflow:hidden;font-size:13px;}
+  .pl5-head{display:flex;align-items:stretch;border-bottom:1.5px solid #2B2F36;}
+  .pl5-date{flex:1;font-size:22px;font-weight:700;padding:10px 12px;color:#111;}
+  .pl5-off{display:flex;flex-direction:column;border-left:1px solid #2B2F36;min-width:38%;font-size:12px;}
+  .pl5-off span{flex:1;display:flex;gap:6px;align-items:center;padding:4px 8px;}
+  .pl5-off span + span{border-top:1px solid #C9CED6;}
+  .pl5-off b{flex:none;font-size:11.5px;color:#4B5563;}
+  .pl5-note{display:flex;gap:8px;align-items:flex-start;padding:6px 10px;min-height:30px;border-bottom:1.5px solid #2B2F36;white-space:pre-wrap;line-height:1.5;}
+  .pl5-note span{flex:none;font-size:11.5px;font-weight:700;color:#4B5563;padding-top:1px;}
+  .pl5-global{min-height:44px;}
+  .pl5-sec{border-bottom:0;}
+  .pl5-title{background:#D9DCE1;text-align:center;font-size:19px;font-weight:800;padding:5px 0;border-bottom:1px solid #2B2F36;color:#111;letter-spacing:.06em;}
+  .pl5{width:100%;border-collapse:collapse;}
+  .pl5 th{font-size:11.5px;font-weight:600;color:#374151;border-bottom:1px solid #2B2F36;border-right:1px solid #C9CED6;padding:3px 4px;background:#F6F7F9;}
+  .pl5 td{border-bottom:1px solid #C9CED6;border-right:1px solid #C9CED6;padding:5px 6px;vertical-align:middle;}
+  .pl5 th:last-child, .pl5 td:last-child{border-right:0;}
+  .pl5-floor{width:34px;text-align:center;font-weight:700;font-size:14px;}
+  td.pl5-floor{border-right:1px solid #2B2F36 !important;}
+  .pl5-place{width:28%;text-align:center;font-size:12.5px;line-height:1.35;}
+  .pl5-place .pl4-shortb{display:block;width:max-content;margin:3px auto 0;}
+  .pl5-content{width:22%;font-size:11.5px;color:#374151;line-height:1.35;word-break:break-all;}
+  .pl5-people{display:flex;flex-wrap:wrap;gap:4px;border-right:0 !important;min-height:34px;align-items:center;}
+  td.pl5-people{display:table-cell;}
+  td.pl5-people .pl3-chip{margin:2px 3px 2px 0;font-size:13px;padding:3px 7px;}
+  @media (max-width:520px){ .pl5-date{font-size:18px;} .pl5-title{font-size:16px;} .pl5-content{width:20%;} }
   .pl4-style{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:9px;overflow:hidden;margin:4px 0 8px;}
   .pl4-style button{border:0;background:#fff;padding:7px 12px;font-size:13px;color:var(--text-muted);cursor:pointer;}
   .pl4-style button.on{background:var(--navy);color:#fff;font-weight:700;}
@@ -3583,6 +3608,55 @@ function plSheetHtml(sheet, counter){
     <thead><tr><th class="pl4-place">作業場</th>${hasContent ? '<th>作業内容</th>' : ''}<th>必要</th><th>配置</th><th>あと</th>${Array.from({length:maxSlot}, (_, i)=> `<th>枠${i+1}</th>`).join('')}</tr></thead>
     <tbody>${body}</tbody></table></div>`;
 }
+// 「原本.」（印刷する日誌）と同じ形
+function plGenponHtml(sheet, counter){
+  const byCode = {}; (sheet.rows || []).forEach(r=>{ if(r.code && !byCode[r.code]) byCode[r.code] = r; });
+  const used = new Set();
+  const marks = sheet.marks || [];
+  const off = marks.filter(m=> m.mark === '休').map(m=> m.name), half = marks.filter(m=> m.mark === '半').map(m=> m.name);
+  const nt = sheet.notes || { global: '', sections: [] };
+  const sectionHtml = (title, rows, note)=>{
+    // 同じ階が続く所はまとめる
+    const floorSpan = rows.map((r, i)=>{ if(i > 0 && rows[i-1].floor === r.floor) return 0; let n = 1; while(i + n < rows.length && rows[i + n].floor === r.floor) n++; return n; });
+    const hasFloor = rows.some(r=> r.floor);
+    const tr = rows.map((f, i)=>{
+      const r = byCode[f.code] || { slots: [], content: '', need: '', leader: '', team: '' };
+      used.add(f.code);
+      const g = placeGroupOf(f.code, r.place || f.label, r.team);
+      const names = (r.slots || []).filter(Boolean);
+      const need = r.need === '' || r.need === undefined || isNaN(Number(r.need)) ? null : Number(r.need);
+      const short = need === null ? 0 : need - names.length;
+      counter.placed += names.length;
+      const chips = names.map(n=>{ const x = plCellInfo(n, g); if(x.cls === 'pl-s-bad') counter.warn++;
+        return `<a href="#" data-plname="${escapeAttr(n)}" class="pl3-chip ${x.cls}">${n === r.leader ? '<i>L</i>' : ''}${escapeHtml(n)}${x.lvText ? `<small>${x.lvText}</small>` : ''}</a>`; }).join('');
+      return `<tr>
+        ${hasFloor ? (floorSpan[i] ? `<td class="pl5-floor" rowspan="${floorSpan[i]}">${escapeHtml(f.floor)}</td>` : '') : ''}
+        <td class="pl5-place">${escapeHtml(f.label || r.place || f.code)}${short > 0 ? `<em class="pl4-shortb">あと${short}</em>` : ''}</td>
+        <td class="pl5-content">${escapeHtml(r.content || '')}</td>
+        <td class="pl5-people">${chips}</td>
+      </tr>`;
+    }).join('');
+    return `<div class="pl5-sec">
+      ${title ? `<div class="pl5-title">${escapeHtml(title)}</div>` : ''}
+      <table class="pl5"><thead><tr>${hasFloor ? '<th class="pl5-floor"></th>' : ''}<th>作業場</th><th>作業内容</th><th>作業者</th></tr></thead><tbody>${tr}</tbody></table>
+      <div class="pl5-note"><span>連絡事項</span>${note ? escapeHtml(note) : ''}</div>
+    </div>`;
+  };
+  let html = `<div class="pl5-head">
+      <div class="pl5-date">${escapeHtml(PLACE_DAY ? (()=>{ const d = new Date(PLACE_DAY + 'T00:00:00'); return d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日（' + PL_WEEK[d.getDay()] + '）'; })() : '')}</div>
+      <div class="pl5-off"><span><b>有休</b>${off.length ? off.map(escapeHtml).join('・') : '－'}</span><span><b>半日</b>${half.length ? half.map(escapeHtml).join('・') : '－'}</span></div>
+    </div>
+    <div class="pl5-note pl5-global"><span>全体の連絡事項</span>${nt.global ? escapeHtml(nt.global) : ''}</div>`;
+  (sheet.form || []).forEach((sec, i)=>{
+    const t = sec.title || ((byCode[(sec.rows[0] || {}).code] || {}).team) || '';
+    html += sectionHtml(t, sec.rows, (nt.sections || [])[i] || '');
+  });
+  const rest = (sheet.rows || []).filter(r=> r.code && !used.has(r.code) && r.slots.some(Boolean));
+  if(rest.length) html += sectionHtml('その他', rest.map(r=> ({ floor: '', label: r.place, code: r.code })), '');
+  const un = sheet.unplaced || [];
+  if(un.length) html += `<div class="pl4-off"><div><b>未配置（${un.length}名）</b>${un.map(n=> `<span>${escapeHtml(n)}</span>`).join('')}</div></div>`;
+  return `<div class="pl5-paper">${html}</div>`;
+}
 // スマホで縦に並べる形（同じ中身）
 function plSheetCardsHtml(sheet, counter){
   let lastTeam = null; let html = '';
@@ -3644,9 +3718,10 @@ async function loadPlacementDay(){
   if(data.sheet && (data.sheet.rows || []).length){
     const counter = { warn: 0, placed: 0 };
     sheetHtml = `<div class="pl4-style">
-        <button type="button" data-plstyle="sheet" class="${PLACE_DAY_STYLE==='sheet'?'on':''}">業務日誌の形</button>
+        <button type="button" data-plstyle="sheet" class="${PLACE_DAY_STYLE==='sheet'?'on':''}">${data.sheet.form ? '原本の形' : '業務日誌の形'}</button>
         <button type="button" data-plstyle="card" class="${PLACE_DAY_STYLE==='card'?'on':''}">縦に並べる</button>
-      </div>` + (PLACE_DAY_STYLE === 'card' ? plSheetCardsHtml(data.sheet, counter) : plSheetHtml(data.sheet, counter)) + plOffHtml(data.sheet);
+      </div>` + (PLACE_DAY_STYLE === 'card' ? plSheetCardsHtml(data.sheet, counter) + plOffHtml(data.sheet)
+        : data.sheet.form ? plGenponHtml(data.sheet, counter) : plSheetHtml(data.sheet, counter) + plOffHtml(data.sheet));
     const offN = (data.sheet.marks || []).filter(m=> m.mark !== '半').length;
     sheetSum = `配置 <b>${counter.placed}</b>名${offN ? `／休 ${offN}名` : ''}${(data.sheet.unplaced || []).length ? `／未配置 ${(data.sheet.unplaced || []).length}名` : ''}`
       + (counter.warn ? `　<span class="pl2-red">⚠ Lv${PLACE_WARN_LV}未満・未評価 ${counter.warn}人</span>` : '');
@@ -3881,6 +3956,51 @@ function plDate(XLSX, v){
   const m = /(\d{4})[-\/年.](\d{1,2})[-\/月.](\d{1,2})/.exec(String(v || ''));
   return m ? m[1] + '-' + m[2].padStart(2,'0') + '-' + m[3].padStart(2,'0') : '';
 }
+// 「原本.」シート（印刷する日誌の形）から、係・階・作業場の並びと連絡事項の場所を読む。無ければ null
+function parseGenpon(XLSX, wb){
+  const sn = wb.SheetNames.find(n=> /原本/.test(n));
+  const ws = sn && wb.Sheets[sn];
+  if(!ws || !ws['!ref']) return null;
+  const R = XLSX.utils.decode_range(ws['!ref']);
+  const top = {};
+  (ws['!merges'] || []).forEach(m=>{ for(let r = m.s.r; r <= m.e.r; r++) for(let c = m.s.c; c <= m.e.c; c++) top[r + ',' + c] = [m.s.r, m.s.c]; });
+  const at = (r, c)=>{ const t = top[r + ',' + c] || [r, c]; return ws[XLSX.utils.encode_cell({ r: t[0], c: t[1] })]; };
+  const val = (r, c)=>{ const x = at(r, c); return x && x.v !== undefined && x.v !== null && !x.f ? String(x.v).trim() : ''; };
+  const sections = []; let cur = null, title = '', globalOff = null, noteCol = '';
+  for(let r = R.s.r; r <= R.e.r; r++){
+    let noteRef = null, code = '', isHead = false, hasCLR = false;
+    for(let c = R.s.c; c <= Math.min(R.e.c, 60); c++){
+      const x = ws[XLSX.utils.encode_cell({ r, c })];
+      if(!x) continue;
+      if(x.f){
+        const m = /INDEX\('?[^!]*'?!\$([A-Z]+)\$\d+:\$[A-Z]+\$\d+,MATCH\(\$B\$2,[^)]*\)\+(\d+)\)/.exec(x.f);
+        if(m && !noteRef) noteRef = { col: m[1], off: Number(m[2]) };
+        const k = /"([A-Z]{2,4}-\d{2})"/.exec(x.f);
+        if(k && !code) code = k[1];
+      } else {
+        const v = String(x.v === undefined ? '' : x.v).trim();
+        if(v === '作業場') isHead = true;
+        if(v === 'CLR' || v === '作業者') hasCLR = true;
+      }
+    }
+    if(isHead && hasCLR){ cur = { title, rows: [], noteOff: null }; sections.push(cur); title = ''; continue; }
+    if(noteRef){ noteCol = noteCol || noteRef.col; if(cur) cur.noteOff = noteRef.off; else globalOff = noteRef.off; cur = null; continue; }
+    if(code && cur){
+      if(cur.rows.some(x=> x.code === code)) continue;
+      let label = val(r, 3);
+      const sub = val(r, 11);
+      if(sub && sub.length <= 8 && sub !== label) label = (label ? label + '・' : '') + sub;
+      cur.rows.push({ floor: val(r, 1), label: label.replace(/\s+/g, ' '), code });
+      continue;
+    }
+    const b = val(r, 1);
+    if(b && b !== '連絡事項' && !cur && !/^\d+(\.\d+)?$/.test(b)) title = b;
+  }
+  if(!sections.length) return null;
+  return { sections, globalOff, noteCol };
+}
+function plColIndex(letters){ let n = 0; for(const ch of letters) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; }
+
 function parseNisshi(XLSX, wb){
   let place = null, signs = null;
   for(const sn of wb.SheetNames){
@@ -3934,6 +4054,22 @@ function parseNisshi(XLSX, wb){
       total++;
     });
   }
+  // 原本の形と、日ごとの連絡事項（02_配置 の連絡事項の列）
+  const form = parseGenpon(XLSX, wb);
+  const notes = {};
+  if(form && form.noteCol){
+    const nc = plColIndex(form.noteCol), firstRow = {};
+    for(let r = place.r + 1; r < place.aoa.length; r++){
+      const d = plDate(XLSX, (place.aoa[r] || [])[iDate === -1 ? 0 : iDate]);
+      if(d && firstRow[d] === undefined) firstRow[d] = r;
+    }
+    const DEFAULTS = ['全体連絡', '全体の連絡事項', '瓶包装係', 'PTP包装係', 'アルミパウチ', '手作業', '連絡事項'].concat(form.sections.map(x=> x.title));
+    const isDefault = (t)=> !t || DEFAULTS.some(d=> d && (t === d || d.indexOf(t) === 0));
+    Object.keys(firstRow).forEach(d=>{
+      const get = (off)=>{ if(off === null || off === undefined) return ''; const v = String(((place.aoa[firstRow[d] + off]) || [])[nc] || '').trim(); return isDefault(v) ? '' : v.slice(0, 500); };
+      notes[d] = { global: get(form.globalOff), sections: form.sections.map(x=> get(x.noteOff)) };
+    });
+  }
   // 03_有給カレンダー：日付ごとの「休・半・×」
   const marks = {}; // date -> [{sign, name, mark}]
   const allPeople = []; // [{sign, name}]
@@ -3949,7 +4085,7 @@ function parseNisshi(XLSX, wb){
       if(m) (marks[d] = marks[d] || []).push({ sign: sg, name: nm, mark: m.slice(0, 4) });
     });
   }
-  return { days, total, unknownSigns, sheet: place.sheet, diag, layouts, marks, allPeople, signToName };
+  return { days, total, unknownSigns, sheet: place.sheet, diag, layouts, marks, allPeople, signToName, form, notes };
 }
 // 取り込む日の「表」を、名前に置き換えて作る（サイン → 氏名 → スキルチェックの名前）
 function plBuildSheets(pend){
@@ -3963,6 +4099,11 @@ function plBuildSheets(pend){
     const off = new Set(mk.filter(m=> m.mark !== '半').map(m=> m.name));
     const unplaced = P.allPeople.map(x=> pend.resolved[x.name] || x.name).filter(n=> !placed.has(n) && !off.has(n));
     out[d] = { rows, marks: mk, unplaced };
+    if(P.form){
+      out[d].form = P.form.sections.map(x=> ({ title: x.title, rows: x.rows }));
+      const nt = P.notes[d] || { global: '', sections: [] };
+      out[d].notes = { global: nt.global || '', sections: P.form.sections.map((_, i)=> nt.sections[i] || '') };
+    }
   });
   return out;
 }
