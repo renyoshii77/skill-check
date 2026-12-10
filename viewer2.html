@@ -3497,12 +3497,25 @@ async function fetchPlacements(extra){
   return data;
 }
 // その人の最新スキルチェックから、工程ごとの平均Lvを出す
+// 配置のLvを、工程の全部の項目ではなく「その作業場で実際にやる項目」だけで出す工程
+// （項目名にこの言葉が入っている項目だけを平均する。機械操作・型替えなどは入れない）
+const PLACE_LV_ITEMS = {
+  '2F新カートナー': ['仕上げ', '足元', '供給', '指図'],   // 瓶カートナー：仕上げ・足元、供給、指図記入
+  '給袋工程': ['仕上げ', '足元', 'OP', '指図'],          // 給袋：仕上げ・足元、OP、指図記入
+};
+function placeLvItemOk(group, item){
+  const keys = PLACE_LV_ITEMS[group];
+  if(!keys) return true;
+  const it = String(item || '').normalize('NFKC').toUpperCase();
+  return keys.some(k=> it.includes(k.normalize('NFKC').toUpperCase()));
+}
 function personGroupLv(name){
   const person = PEOPLE.find(p=> plNorm(p.name) === plNorm(name));
   if(!person) return null;
   const acc = {};
   latestBlock(person.rows || []).forEach(r=>{
     if(r.lv === null || r.lv === undefined || r.lv === '' || isNaN(Number(r.lv))) return;
+    if(!placeLvItemOk(r.group, r.item)) return;
     (acc[r.group] = acc[r.group] || []).push(Number(r.lv));
   });
   const out = {};
@@ -3872,7 +3885,7 @@ async function loadPlacementBody(){
       <h2 style="margin:0 0 10px;">配置回数（${list.length}人）</h2>
       ${modeBtns}
       ${inner}
-      <div class="v-count" style="margin:10px 0 0;">数字＝配置された回数、Lv＝その工程のスキル（最新の提出の平均）。名前を押すと個人詳細が開きます。</div>
+      <div class="v-count" style="margin:10px 0 0;">数字＝配置された回数、Lv＝その工程のスキル（最新の提出の平均。瓶カートナーは仕上げ・供給・指図記入、給袋は仕上げ・OP・指図記入だけで平均）。名前を押すと個人詳細が開きます。</div>
     </div>`;
   const sortSel = document.getElementById('placeSortSel');
   if(sortSel) sortSel.addEventListener('change', (e)=>{ PLACE_SORT = e.target.value; try{ localStorage.setItem('skillcheck_place_sort', PLACE_SORT); }catch(_){} loadPlacementBody(); });
