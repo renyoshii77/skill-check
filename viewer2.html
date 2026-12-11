@@ -3305,6 +3305,7 @@ async function renderTestCandidates(){
   renderTestCandidatesBody();
 }
 // ---- スキルチェックの項目から ----
+let TC_GROUP = (()=>{ try{ return localStorage.getItem('skillcheck_tc_group') || ''; }catch(_){ return ''; } })();
 let TC_ITEMS = (()=>{ try{ const v = JSON.parse(localStorage.getItem('skillcheck_tc_items') || 'null'); return Array.isArray(v) ? v : null; }catch(_){ return null; } })();
 function renderTestCandidatesSkill(){
   const ctl = document.getElementById('tcCtl2'), body = document.getElementById('tcBody');
@@ -3319,12 +3320,29 @@ function renderTestCandidatesSkill(){
       ((byItem[r.item] = byItem[r.item] || {})[r.group] = byItem[r.item][r.group] || []).push({ name: p.name, lv: eduNum(r.lv), date });
     });
   });
-  const allItems = Object.keys(byItem);
-  if(TC_ITEMS === null) TC_ITEMS = allItems.filter(n=> /仕上げ|検品/.test(n));
-  const sel = new Set(TC_ITEMS.filter(n=> byItem[n]));
+  // 工程の一覧（スキルチェックの並び順）
+  const order = (g)=>{ const i = GROUP_ORDER.indexOf(g); return i === -1 ? 999 : i; };
+  const groupSet = new Set(); Object.values(byItem).forEach(m=> Object.keys(m).forEach(g=> groupSet.add(g)));
+  const groups = [...groupSet].sort((a, b)=> order(a) - order(b) || a.localeCompare(b, 'ja'));
+  if(TC_GROUP && !groupSet.has(TC_GROUP)) TC_GROUP = '';
+  // 選んだ工程にある項目だけを出す
+  const allItems = Object.keys(byItem).filter(n=> !TC_GROUP || byItem[n][TC_GROUP]);
+  if(TC_ITEMS === null) TC_ITEMS = Object.keys(byItem).filter(n=> /仕上げ|検品/.test(n));
+  const sel = new Set(TC_ITEMS.filter(n=> allItems.indexOf(n) !== -1));
   const first = allItems.filter(n=> /仕上げ|検品/.test(n)), rest = allItems.filter(n=> !/仕上げ|検品/.test(n)).sort();
-  ctl.innerHTML = `<div style="margin-top:10px;font-size:13px;color:var(--text-muted);">テストする項目（押して選ぶ・いくつでも）</div>
-    <div class="pl2-gchips" style="margin-top:6px;">${first.concat(rest).map(n=> `<button type="button" data-tcitem="${escapeAttr(n)}" class="${sel.has(n) ? 'on' : ''}">${escapeHtml(n)}</button>`).join('')}</div>`;
+  ctl.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;">
+      <label style="font-size:13px;color:var(--text-muted);">工程</label>
+      <select id="tcSkGroup" class="v-sort-select" style="max-width:220px;">
+        <option value="">すべての工程</option>
+        ${groups.map(g=> `<option value="${escapeAttr(g)}" ${TC_GROUP === g ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}
+      </select>
+    </div>
+    <div style="margin-top:10px;font-size:13px;color:var(--text-muted);">テストする項目（押して選ぶ・いくつでも）</div>
+    <div class="pl2-gchips" style="margin-top:6px;">${first.concat(rest).map(n=> `<button type="button" data-tcitem="${escapeAttr(n)}" class="${sel.has(n) ? 'on' : ''}">${escapeHtml(n)}</button>`).join('') || '<span class="v-count">この工程の項目はまだ提出がありません</span>'}</div>`;
+  document.getElementById('tcSkGroup').addEventListener('change', (e)=>{
+    TC_GROUP = e.target.value; try{ localStorage.setItem('skillcheck_tc_group', TC_GROUP); }catch(_){}
+    renderTestCandidatesSkill();
+  });
   ctl.querySelectorAll('[data-tcitem]').forEach(b=> b.addEventListener('click', ()=>{
     const n = b.dataset.tcitem; const s2 = new Set(TC_ITEMS || []);
     if(s2.has(n)) s2.delete(n); else s2.add(n);
@@ -3332,10 +3350,9 @@ function renderTestCandidatesSkill(){
     renderTestCandidatesSkill();
   }));
   if(!sel.size){ body.innerHTML = '<div class="card"><div class="empty-note">上でテストする項目を選んでください</div></div>'; return; }
-  const order = (g)=>{ const i = GROUP_ORDER.indexOf(g); return i === -1 ? 999 : i; };
   const cards = [];
   [...sel].forEach(item=>{
-    Object.keys(byItem[item]).sort((a, b)=> order(a) - order(b) || a.localeCompare(b, 'ja')).forEach(g=>{
+    Object.keys(byItem[item]).filter(g=> !TC_GROUP || g === TC_GROUP).sort((a, b)=> order(a) - order(b) || a.localeCompare(b, 'ja')).forEach(g=>{
       const list = byItem[item][g];
       const ready = list.filter(x=> x.lv !== null && x.lv >= 2).sort((a, b)=> b.lv - a.lv || nameCmp(a.name, b.name));
       const notYet = list.filter(x=> x.lv !== null && x.lv >= 1 && x.lv < 2).sort((a, b)=> nameCmp(a.name, b.name));
