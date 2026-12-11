@@ -498,6 +498,27 @@
   .pl2-bar i.pl-s-train{background:#F0A050;} .pl2-lv.pl-s-train{color:#B54708;}
   .pl2-grow.train{background:#FFF7EE;}
   .pl-badcount{display:inline-block; margin-left:4px; font-size:10.5px; font-weight:700; color:#B42318; background:#FDE8E6; border-radius:5px; padding:0 5px; vertical-align:1px;}
+  .tc-row{padding:12px 2px;border-top:1px solid #EEF0F4;}
+  .tc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .tc-head a{color:var(--navy);font-weight:700;font-size:15.5px;text-decoration:none;}
+  .tc-grp{font-size:13px;background:#EEF1F6;color:var(--navy);border-radius:6px;padding:2px 8px;font-weight:700;}
+  .tc-count{margin-left:auto;font-size:13px;color:var(--text-muted);display:flex;gap:6px;}
+  .tc-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+  .tc-sk{font-size:12px;border-radius:6px;padding:2px 8px;background:#FBF0D2;color:#7A5A00;}
+  .tc-sk.done{background:#DFF1E5;color:#1A7F4B;font-weight:700;} .tc-sk.none{background:#F1F3F6;color:var(--text-muted);}
+  .tc-left{font-size:12px;border-radius:6px;padding:2px 8px;background:#FCE6D2;color:#9A4A10;font-weight:700;}
+  .tc-miss{margin:8px 0 0;padding-left:1.2em;font-size:13.5px;}
+  .tc-miss li{margin:3px 0;} .tc-miss li span{display:block;font-size:12px;color:var(--text-muted);}
+  .eg-sum{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--text-muted);}
+  .eg-sum b{font-size:18px;color:var(--text);}
+  .eg-h, .eg-h b{color:#B42318 !important;} .eg-l, .eg-l b{color:#1D4ED8 !important;}
+  .eg-card .tc-count span{font-weight:700;font-size:12.5px;}
+  .eg-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px;}
+  .eg-table th{text-align:left;font-size:12px;color:var(--text-muted);font-weight:600;border-bottom:1px solid var(--border);padding:4px;}
+  .eg-table td{border-bottom:1px solid #EEF0F4;padding:7px 4px;vertical-align:top;}
+  .eg-table td small{display:block;font-size:11.5px;color:var(--text-faint);}
+  .eg-badge{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 6px;white-space:nowrap;}
+  .eg-badge.h{background:#FDE8E6;color:#B42318;} .eg-badge.l{background:#E3ECFD;color:#1D4ED8;}
   .pl2-mode{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 12px;}
   .pl5-paper{border:1.5px solid #2B2F36;border-radius:4px;background:#fff;padding:0;overflow:hidden;font-size:13px;}
   .pl5-head{display:flex;align-items:stretch;border-bottom:1.5px solid #2B2F36;}
@@ -1132,7 +1153,7 @@ function renderList(){
         </select>
       </div>
       <details id="toolMenu" class="v-tool-menu">
-        <summary>🧰 ほかの見方・確認（8）</summary>
+        <summary>🧰 ほかの見方・確認（11）</summary>
         <div class="v-tool-sec">スキル</div>
         <div class="v-tool-grid">
           <button id="heatmapBtn" class="v-tool">🗺️<span>ヒートマップ</span></button>
@@ -1145,10 +1166,13 @@ function renderList(){
           <button id="eduCompareBtn" class="v-tool">🧮<span>教育状況の一覧表</span></button>
           <button id="incompleteEduBtn" class="v-tool">📚<span>未完了の教育</span></button>
           <button id="trainerListBtn" class="v-tool">👥<span>教育担当の一覧</span></button>
+          <button id="testCandBtn" class="v-tool">🎯<span>実技テストの候補</span></button>
+          <button id="evalGapBtn" class="v-tool">🔍<span>評価のずれ</span></button>
         </div>
         <div class="v-tool-sec">確認</div>
         <div class="v-tool-grid">
           <button id="rosterBtn" class="v-tool">📋<span>未提出・要再評価</span></button>
+          <button id="backupBtn" class="v-tool">💾<span>全データをExcelで保存</span></button>
         </div>
       </details>
     </div>
@@ -1168,6 +1192,9 @@ function renderList(){
   document.getElementById('heatmapBtn').addEventListener('click', renderHeatmap);
   document.getElementById('rosterBtn').addEventListener('click', renderRoster);
   document.getElementById('incompleteEduBtn').addEventListener('click', renderIncompleteEdu);
+  document.getElementById('testCandBtn').addEventListener('click', renderTestCandidates);
+  document.getElementById('evalGapBtn').addEventListener('click', renderEvalGaps);
+  document.getElementById('backupBtn').addEventListener('click', downloadBackup);
   document.getElementById('eduCompareBtn').addEventListener('click', renderEduCompare);
   document.getElementById('processCapabilityBtn').addEventListener('click', renderProcessCapability);
   document.getElementById('placementBtn').addEventListener('click', renderPlacementView);
@@ -3198,6 +3225,193 @@ async function deletePerson(name){
   }
 }
 
+
+// ---------------------------------------------------------------------------
+// 教育記録の「本人の評価」と「教育担当者の評価」を使う画面（実技テストの候補・評価のずれ）
+// 教育記録のLv：0 未教育／1 説明済み／2 補助あり／3 一人で可能／4 指導可能（スキルチェックより1段多い）
+// ---------------------------------------------------------------------------
+const EDU_LV_NAME = ['未教育', '説明済み', '補助あり', '一人で可能', '指導可能'];
+const EDU_PASS_LV = 3; // 教育記録の「一人で可能」
+function eduLvText(v){
+  if(v === null || v === undefined || v === '' || isNaN(Number(v))) return '未評価';
+  const n = Number(v);
+  return 'Lv' + n + ' ' + (EDU_LV_NAME[Math.round(n)] || '');
+}
+const eduNum = (v)=> v === null || v === undefined || v === '' || isNaN(Number(v)) ? null : Number(v);
+function eduToolShell(title, intro, bodyId){
+  document.getElementById('mainArea').classList.add('detail-active');
+  document.getElementById('mainArea').classList.remove('compare-full');
+  const pane = document.getElementById('detailPane');
+  pane.innerHTML = `<div class="backbar" role="button" tabindex="0" id="backBtnEduTool"><div class="arrow"></div><span>一覧に戻る</span></div>
+    <div class="card" style="margin-bottom:10px;"><h2>${title}</h2><div class="v-intro">${intro}</div><div id="${bodyId}Ctl"></div></div>
+    <div id="${bodyId}"><div class="card"><div class="empty-note">読み込み中...</div></div></div>`;
+  document.getElementById('backBtnEduTool').addEventListener('click', ()=>{ document.getElementById('mainArea').classList.remove('detail-active'); renderList(); });
+}
+async function eduToolEnsure(bodyId, retry){
+  if(EDU_GROUPS_VIEWER !== null && EDU_ALL_DATA !== null) return true;
+  try{ await loadEduAggregateData(); return true; }
+  catch(e){
+    const body = document.getElementById(bodyId);
+    if(body){
+      body.innerHTML = `<div class="card"><div class="empty-note">教育データを読み込めませんでした。<button type="button" id="${bodyId}Retry" class="v-compare-btn v-btn-quiet" style="margin:8px auto 0;">もう一度読み込む</button></div></div>`;
+      document.getElementById(bodyId + 'Retry').addEventListener('click', ()=>{ EDU_GROUPS_VIEWER = null; EDU_ALL_DATA = null; retry(); });
+    }
+    return false;
+  }
+}
+function eduToolNames(){
+  const set = new Set(ROSTER);
+  Object.keys(EDU_ALL_DATA || {}).forEach(n=> set.add(n));
+  return [...set].sort(nameCmp);
+}
+// 工程の選択（共通）
+let EDU_TOOL_GROUP = '';
+function eduGroupSelectHtml(id){
+  return `<select id="${id}" class="v-sort-select" style="max-width:220px;">
+    <option value="">すべての工程</option>
+    ${(EDU_GROUPS_VIEWER || []).map(g=> `<option value="${escapeAttr(g.name)}" ${EDU_TOOL_GROUP === g.name ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}
+  </select>`;
+}
+
+// ---------- 🎯 実技テストの候補 ----------
+// 工程の教育項目が全部「本人も教育担当者も一人で可能（Lv3）以上」で一致した人＝実技テストを受けられる人
+async function renderTestCandidates(){
+  eduToolShell('🎯 実技テストの候補',
+    `教育記録で、その工程の項目が<b>全部「本人も教育担当者もLv3（一人で可能）以上」</b>で一致した人です。実技テストを受ける候補になります。下には「あと少し」の人も出します。`, 'tcBody');
+  if(!(await eduToolEnsure('tcBody', renderTestCandidates))) return;
+  renderTestCandidatesBody();
+}
+function renderTestCandidatesBody(){
+  const ctl = document.getElementById('tcBodyCtl'), body = document.getElementById('tcBody');
+  if(!ctl || !body) return;
+  ctl.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;"><label style="font-size:13px;color:var(--text-muted);">工程</label>${eduGroupSelectHtml('tcGroupSel')}</div>`;
+  document.getElementById('tcGroupSel').addEventListener('change', (e)=>{ EDU_TOOL_GROUP = e.target.value; renderTestCandidatesBody(); });
+  const ready = [], near = [];
+  eduToolNames().forEach(name=>{
+    const items = EDU_ALL_DATA[name] || {};
+    (EDU_GROUPS_VIEWER || []).forEach(g=>{
+      if(EDU_TOOL_GROUP && g.name !== EDU_TOOL_GROUP) return;
+      let total = 0, ok = 0; const missing = [];
+      g.skills.forEach(sk=> sk.items.forEach(it=>{
+        total++;
+        const r = items[g.name + '|||' + sk.name + '|||' + it] || {};
+        const lv = eduNum(r.lv), self = eduNum(r.selfLv);
+        if(lv !== null && self !== null && lv >= EDU_PASS_LV && self >= EDU_PASS_LV) ok++;
+        else missing.push({ skill: sk.name, item: it, lv, self });
+      }));
+      if(!total) return;
+      const skillLv = (personGroupLv(name) || {})[g.name];
+      const row = { name, group: g.name, total, ok, missing, skillLv };
+      if(ok === total) ready.push(row);
+      else if(ok > 0 && missing.length <= 2) near.push(row);
+    });
+  });
+  const skillTag = (v)=> v === undefined || v === null ? '<span class="tc-sk none">スキルチェック 未評価</span>'
+    : `<span class="tc-sk ${v >= 2 ? 'done' : ''}">スキルチェック Lv${v}${v >= 2 ? '（一人でできる）' : ''}</span>`;
+  const card = (r, isReady)=> `<div class="tc-row">
+      <div class="tc-head"><a href="#" data-tcname="${escapeAttr(r.name)}">${escapeHtml(r.name)}</a><span class="tc-grp">${escapeHtml(r.group)}</span>
+        <span class="tc-count">${r.ok} / ${r.total} 項目</span></div>
+      <div class="tc-meta">${skillTag(r.skillLv)}${isReady ? '' : `<span class="tc-left">あと${r.missing.length}項目</span>`}</div>
+      ${isReady ? '' : `<ul class="tc-miss">${r.missing.map(m=> `<li>${escapeHtml(m.skill)} › ${escapeHtml(m.item)}<span>本人 ${eduLvText(m.self)}／担当 ${eduLvText(m.lv)}</span></li>`).join('')}</ul>`}
+    </div>`;
+  ready.sort((a, b)=> nameCmp(a.name, b.name)); near.sort((a, b)=> a.missing.length - b.missing.length || nameCmp(a.name, b.name));
+  body.innerHTML = `
+    <div class="card">
+      <h2 style="margin:0 0 6px;">✅ 実技テストを受けられる人（${ready.length}）</h2>
+      ${ready.length ? ready.map(r=> card(r, true)).join('') : '<div class="empty-note">まだいません</div>'}
+      <div class="v-count" style="margin-top:8px;">スキルチェックが既にLv2（一人でできる）以上の人は、緑の印が付きます。実技テストで確かめてから合格にするかを決めてください。</div>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 6px;">⏳ あと少しの人（あと1〜2項目・${near.length}）</h2>
+      ${near.length ? near.map(r=> card(r, false)).join('') : '<div class="empty-note">いません</div>'}
+    </div>`;
+  body.querySelectorAll('[data-tcname]').forEach(a=> a.addEventListener('click', (e)=>{ e.preventDefault(); openPersonByName(a.dataset.tcname, 'edu'); }));
+}
+
+// ---------- 🔍 評価のずれ ----------
+// 同じ項目で、本人の評価と教育担当者の評価が違うところ
+let EVAL_GAP_ONLY2 = false;
+async function renderEvalGaps(){
+  eduToolShell('🔍 評価のずれ',
+    `教育記録で、<b>本人の評価と教育担当者の評価が違う項目</b>です。<b style="color:#B42318;">本人が高い</b>所は「できているつもり」になっている所、<b style="color:#1D4ED8;">本人が低い</b>所は自信がない所です。面談や教え直しに使ってください。`, 'egBody');
+  if(!(await eduToolEnsure('egBody', renderEvalGaps))) return;
+  renderEvalGapsBody();
+}
+function renderEvalGapsBody(){
+  const ctl = document.getElementById('egBodyCtl'), body = document.getElementById('egBody');
+  if(!ctl || !body) return;
+  ctl.innerHTML = `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px;">
+      <label style="font-size:13px;color:var(--text-muted);">工程</label>${eduGroupSelectHtml('egGroupSel')}
+      <label style="font-size:13.5px;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="egOnly2" ${EVAL_GAP_ONLY2 ? 'checked' : ''}> 2段以上ずれている所だけ</label>
+    </div>`;
+  document.getElementById('egGroupSel').addEventListener('change', (e)=>{ EDU_TOOL_GROUP = e.target.value; renderEvalGapsBody(); });
+  document.getElementById('egOnly2').addEventListener('change', (e)=>{ EVAL_GAP_ONLY2 = e.target.checked; renderEvalGapsBody(); });
+  let high = 0, low = 0, oneSide = 0;
+  const persons = [];
+  eduToolNames().forEach(name=>{
+    const items = EDU_ALL_DATA[name] || {};
+    const rows = [];
+    (EDU_GROUPS_VIEWER || []).forEach(g=>{
+      if(EDU_TOOL_GROUP && g.name !== EDU_TOOL_GROUP) return;
+      g.skills.forEach(sk=> sk.items.forEach(it=>{
+        const r = items[g.name + '|||' + sk.name + '|||' + it];
+        if(!r) return;
+        const lv = eduNum(r.lv), self = eduNum(r.selfLv);
+        if(lv === null && self === null) return;
+        if(lv === null || self === null){ oneSide++; return; }
+        const d = self - lv;
+        if(!d || (EVAL_GAP_ONLY2 && Math.abs(d) < 2)) return;
+        rows.push({ group: g.name, skill: sk.name, item: it, lv, self, d });
+      }));
+    });
+    if(!rows.length) return;
+    rows.sort((a, b)=> b.d - a.d);
+    const h = rows.filter(r=> r.d > 0).length; high += h; low += rows.length - h;
+    persons.push({ name, rows, h, over: rows.reduce((t, r)=> t + Math.max(0, r.d), 0) });
+  });
+  persons.sort((a, b)=> b.over - a.over || b.rows.length - a.rows.length || nameCmp(a.name, b.name)); // 「本人が高い」ずれが大きい人ほど上
+  body.innerHTML = `
+    <div class="card">
+      <div class="eg-sum"><span>ずれている項目 <b>${high + low}</b></span><span class="eg-h">本人が高い <b>${high}</b></span><span class="eg-l">本人が低い <b>${low}</b></span></div>
+      ${oneSide ? `<div class="v-count" style="margin:4px 0 0;">片方だけ評価が入っている項目が ${oneSide} 件あります（ずれは数えていません）</div>` : ''}
+    </div>
+    ${persons.length ? persons.map(p=> `<div class="card eg-card">
+      <div class="tc-head"><a href="#" data-egname="${escapeAttr(p.name)}">${escapeHtml(p.name)}</a>
+        <span class="tc-count">${p.h ? `<span class="eg-h">本人が高い ${p.h}</span>` : ''}${p.rows.length - p.h ? `<span class="eg-l">本人が低い ${p.rows.length - p.h}</span>` : ''}</span></div>
+      <table class="eg-table"><thead><tr><th>項目</th><th>本人</th><th>担当</th><th></th></tr></thead><tbody>
+        ${p.rows.map(r=> `<tr><td><small>${escapeHtml(r.group)} › ${escapeHtml(r.skill)}</small>${escapeHtml(r.item)}</td>
+          <td>${eduLvText(r.self)}</td><td>${eduLvText(r.lv)}</td>
+          <td><span class="eg-badge ${r.d > 0 ? 'h' : 'l'}">${r.d > 0 ? '本人が高い +' + r.d : '本人が低い ' + r.d}</span></td></tr>`).join('')}
+      </tbody></table>
+    </div>`).join('') : '<div class="card"><div class="empty-note">ずれている項目はありません</div></div>'}`;
+  body.querySelectorAll('[data-egname]').forEach(a=> a.addEventListener('click', (e)=>{ e.preventDefault(); openPersonByName(a.dataset.egname, 'edu'); }));
+}
+
+// ---------- 💾 全データをExcelで保存 ----------
+async function downloadBackup(){
+  const btn = document.getElementById('backupBtn');
+  const label = btn ? btn.querySelector('span') : null;
+  const old = label ? label.textContent : '';
+  if(label) label.textContent = '作っています...';
+  try{
+    const [res, XLSX] = await Promise.all([fetchWithTimeout(SHEET_WEBAPP_URL + '?action=exportAll', { method:'GET' }, 60000), loadSheetJs()]);
+    const data = JSON.parse(await res.text());
+    if(data.status !== 'ok') throw new Error(data.message || 'データを取得できませんでした');
+    const wb = XLSX.utils.book_new();
+    data.sheets.forEach(sh=>{
+      const ws = XLSX.utils.aoa_to_sheet([sh.header].concat(sh.rows));
+      ws['!cols'] = sh.header.map((h, i)=> ({ wch: Math.min(40, Math.max(String(h).length * 2 + 2, ...sh.rows.slice(0, 200).map(r=> String(r[i] === null ? '' : r[i]).length + 2))) }));
+      XLSX.utils.book_append_sheet(wb, ws, sh.name.slice(0, 31));
+    });
+    XLSX.writeFile(wb, 'スキルチェック_バックアップ_' + String(data.at || '').replace(/-/g, '') + '.xlsx');
+    if(label) label.textContent = '保存しました';
+    setTimeout(()=>{ if(label) label.textContent = old; }, 3000);
+  }catch(e){
+    if(label) label.textContent = old;
+    alert('保存できませんでした：' + (e.message || e));
+  }
+}
+
 // 個人詳細のタブ（スキル／教育／配置／メモ）。最後に見たタブを覚えておき、次の人を開いても同じタブで開く
 let DETAIL_TAB = (()=>{ try{ return localStorage.getItem('skillcheck_detail_tab') || 'skill'; }catch(_){ return 'skill'; } })();
 function setupDetailTabs(root){
@@ -3547,10 +3761,10 @@ let PLACE_GROUP_SEL = (()=>{ try{ return localStorage.getItem('skillcheck_place_
 const PLACE_WARN_LV = 2; // Lv2＝一人で作業できる。これ未満（または未評価）で配置されていたら注意を出す
 function placeLvText(lv){ return lv === undefined || lv === null ? '未評価' : 'Lv' + lv; }
 function placeIsWarn(count, lv){ return count > 0 && (lv === undefined || lv === null || lv < PLACE_WARN_LV); }
-function openPersonByName(name){
+function openPersonByName(name, tab){
   const idx = PEOPLE.findIndex(p=> plNorm(p.name) === plNorm(name));
   if(idx === -1){ alert(name + ' さんはスキルチェックの提出がまだないため、個人詳細を開けません'); return; }
-  DETAIL_TAB = 'place'; // 配置回数の一覧から開いた時は、その人の「配置」タブを開く
+  DETAIL_TAB = tab || 'place'; // 配置回数の一覧から開いた時は、その人の「配置」タブを開く
   renderDetail(idx);
   window.scrollTo(0, 0);
 }
