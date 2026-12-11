@@ -3290,7 +3290,7 @@ function skillLvText(v){
 }
 async function renderTestCandidates(){
   eduToolShell('🎯 実技テストの候補',
-    `実技テストを受ける候補の人を出します。<b>スキルチェックから</b>は、選んだ項目（仕上げ・検品など）が<b>Lv2（一人でできる）以上</b>の人。<b>教育記録から</b>は、その工程の教育項目が全部「本人も教育担当者もLv3（一人で可能）以上」の人です。`, 'tcBody');
+    `実技テストを受ける候補の人を出します。<b>スキルチェックから</b>は、ライン（2F新カートナーなど）を選ぶと、仕上げ・検品が<b>Lv2（一人でできる）以上</b>の人が出ます。<b>教育記録から</b>は、その工程の教育項目が全部「本人も教育担当者もLv3（一人で可能）以上」の人です。`, 'tcBody');
   const ctl = document.getElementById('tcBodyCtl');
   ctl.innerHTML = `<div class="pl2-mode" style="grid-template-columns:1fr 1fr;margin:8px 0 0;">
       <button type="button" data-tcsrc="skill" class="${TC_SOURCE === 'skill' ? 'on' : ''}">📊 スキルチェックから</button>
@@ -3306,12 +3306,11 @@ async function renderTestCandidates(){
 }
 // ---- スキルチェックの項目から ----
 let TC_GROUP = (()=>{ try{ return localStorage.getItem('skillcheck_tc_group') || ''; }catch(_){ return ''; } })();
-let TC_ITEMS = (()=>{ try{ const v = JSON.parse(localStorage.getItem('skillcheck_tc_items') || 'null'); return Array.isArray(v) ? v : null; }catch(_){ return null; } })();
 function renderTestCandidatesSkill(){
   const ctl = document.getElementById('tcCtl2'), body = document.getElementById('tcBody');
   if(!ctl || !body) return;
-  // 全員の最新の提出から、工程×項目を集める
-  const byItem = {}; // 項目名 -> 工程 -> [{name, lv, date}]
+  // 全員の最新の提出から、ライン（工程）×項目を集める
+  const byItem = {}; // 項目名 -> ライン -> [{name, lv, date}]
   PEOPLE.forEach(p=>{
     const b = latestBlock(p.rows || []);
     const date = b[0] ? (b[0].date || (b[0].ts ? String(b[0].ts).slice(0, 10) : '')) : '';
@@ -3320,36 +3319,28 @@ function renderTestCandidatesSkill(){
       ((byItem[r.item] = byItem[r.item] || {})[r.group] = byItem[r.item][r.group] || []).push({ name: p.name, lv: eduNum(r.lv), date });
     });
   });
-  // 工程の一覧（スキルチェックの並び順）
+  // テストする項目は「仕上げ」「検品」だけ（選ばなくていい）
+  const isMain = (n)=> /仕上げ|検品/.test(n);
+  // ラインの一覧（仕上げ・検品の提出があるものだけ、スキルチェックの並び順）
   const order = (g)=>{ const i = GROUP_ORDER.indexOf(g); return i === -1 ? 999 : i; };
-  const groupSet = new Set(); Object.values(byItem).forEach(m=> Object.keys(m).forEach(g=> groupSet.add(g)));
+  const groupSet = new Set(); Object.keys(byItem).filter(isMain).forEach(n=> Object.keys(byItem[n]).forEach(g=> groupSet.add(g)));
   const groups = [...groupSet].sort((a, b)=> order(a) - order(b) || a.localeCompare(b, 'ja'));
   if(TC_GROUP && !groupSet.has(TC_GROUP)) TC_GROUP = '';
-  // 選んだ工程にある項目だけを出す
-  const allItems = Object.keys(byItem).filter(n=> !TC_GROUP || byItem[n][TC_GROUP]);
-  if(TC_ITEMS === null) TC_ITEMS = Object.keys(byItem).filter(n=> /仕上げ|検品/.test(n));
-  const sel = new Set(TC_ITEMS.filter(n=> allItems.indexOf(n) !== -1));
-  const first = allItems.filter(n=> /仕上げ|検品/.test(n)), rest = allItems.filter(n=> !/仕上げ|検品/.test(n)).sort();
   ctl.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;">
-      <label style="font-size:13px;color:var(--text-muted);">工程</label>
-      <select id="tcSkGroup" class="v-sort-select" style="max-width:220px;">
-        <option value="">すべての工程</option>
+      <label style="font-size:13px;color:var(--text-muted);">ライン</label>
+      <select id="tcSkGroup" class="v-sort-select" style="max-width:240px;">
+        <option value="">ラインを選んでください</option>
         ${groups.map(g=> `<option value="${escapeAttr(g)}" ${TC_GROUP === g ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}
       </select>
     </div>
-    <div style="margin-top:10px;font-size:13px;color:var(--text-muted);">テストする項目（押して選ぶ・いくつでも）</div>
-    <div class="pl2-gchips" style="margin-top:6px;">${first.concat(rest).map(n=> `<button type="button" data-tcitem="${escapeAttr(n)}" class="${sel.has(n) ? 'on' : ''}">${escapeHtml(n)}</button>`).join('') || '<span class="v-count">この工程の項目はまだ提出がありません</span>'}</div>`;
+    <div style="margin-top:8px;font-size:13px;color:var(--text-muted);">テストする項目：仕上げ・検品</div>`;
   document.getElementById('tcSkGroup').addEventListener('change', (e)=>{
     TC_GROUP = e.target.value; try{ localStorage.setItem('skillcheck_tc_group', TC_GROUP); }catch(_){}
     renderTestCandidatesSkill();
   });
-  ctl.querySelectorAll('[data-tcitem]').forEach(b=> b.addEventListener('click', ()=>{
-    const n = b.dataset.tcitem; const s2 = new Set(TC_ITEMS || []);
-    if(s2.has(n)) s2.delete(n); else s2.add(n);
-    TC_ITEMS = [...s2]; try{ localStorage.setItem('skillcheck_tc_items', JSON.stringify(TC_ITEMS)); }catch(_){}
-    renderTestCandidatesSkill();
-  }));
-  if(!sel.size){ body.innerHTML = '<div class="card"><div class="empty-note">上でテストする項目を選んでください</div></div>'; return; }
+  if(!TC_GROUP){ body.innerHTML = '<div class="card"><div class="empty-note">上でラインを選ぶと、候補の人が出ます</div></div>'; return; }
+  const sel = new Set(Object.keys(byItem).filter(n=> isMain(n) && byItem[n][TC_GROUP]));
+  if(!sel.size){ body.innerHTML = '<div class="card"><div class="empty-note">このラインには、仕上げ・検品の提出がまだありません</div></div>'; return; }
   const cards = [];
   [...sel].forEach(item=>{
     Object.keys(byItem[item]).filter(g=> !TC_GROUP || g === TC_GROUP).sort((a, b)=> order(a) - order(b) || a.localeCompare(b, 'ja')).forEach(g=>{
