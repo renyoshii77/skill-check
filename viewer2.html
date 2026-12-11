@@ -507,6 +507,12 @@
   .tc-sk{font-size:12px;border-radius:6px;padding:2px 8px;background:#FBF0D2;color:#7A5A00;}
   .tc-sk.done{background:#DFF1E5;color:#1A7F4B;font-weight:700;} .tc-sk.none{background:#F1F3F6;color:var(--text-muted);}
   .tc-left{font-size:12px;border-radius:6px;padding:2px 8px;background:#FCE6D2;color:#9A4A10;font-weight:700;}
+  .tc-sub{font-size:13px;font-weight:700;color:var(--text-muted);margin:8px 0 2px;}
+  .tc-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid #EEF0F4;}
+  .tc-line a, .tc-names a{color:var(--navy);font-weight:700;font-size:15px;text-decoration:none;}
+  .tc-mentor{font-size:12px;border-radius:6px;padding:2px 8px;background:#E3ECFD;color:#1D4ED8;font-weight:700;}
+  .tc-date{margin-left:auto;font-size:12px;color:var(--text-faint);}
+  .tc-names{display:flex;flex-wrap:wrap;gap:6px 12px;}
   .tc-miss{margin:8px 0 0;padding-left:1.2em;font-size:13.5px;}
   .tc-miss li{margin:3px 0;} .tc-miss li span{display:block;font-size:12px;color:var(--text-muted);}
   .eg-sum{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--text-muted);}
@@ -3275,16 +3281,86 @@ function eduGroupSelectHtml(id){
 
 // ---------- 🎯 実技テストの候補 ----------
 // 工程の教育項目が全部「本人も教育担当者も一人で可能（Lv3）以上」で一致した人＝実技テストを受けられる人
+// 候補の出し方：'skill'＝スキルチェックの項目（仕上げ・検品など）から／'edu'＝教育記録から
+let TC_SOURCE = (()=>{ try{ return localStorage.getItem('skillcheck_tc_source') || 'skill'; }catch(_){ return 'skill'; } })();
+const SKILL_LV_NAME = ['未経験', '微妙', '一人でできる', '指導できる', '熟練'];
+function skillLvText(v){
+  if(v === null || v === undefined || v === '' || isNaN(Number(v))) return '未評価';
+  const n = Number(v); return 'Lv' + n + ' ' + (SKILL_LV_NAME[Math.round(n)] || '');
+}
 async function renderTestCandidates(){
   eduToolShell('🎯 実技テストの候補',
-    `教育記録で、その工程の項目が<b>全部「本人も教育担当者もLv3（一人で可能）以上」</b>で一致した人です。実技テストを受ける候補になります。下には「あと少し」の人も出します。`, 'tcBody');
+    `実技テストを受ける候補の人を出します。<b>スキルチェックから</b>は、選んだ項目（仕上げ・検品など）が<b>Lv2（一人でできる）以上</b>の人。<b>教育記録から</b>は、その工程の教育項目が全部「本人も教育担当者もLv3（一人で可能）以上」の人です。`, 'tcBody');
+  const ctl = document.getElementById('tcBodyCtl');
+  ctl.innerHTML = `<div class="pl2-mode" style="grid-template-columns:1fr 1fr;margin:8px 0 0;">
+      <button type="button" data-tcsrc="skill" class="${TC_SOURCE === 'skill' ? 'on' : ''}">📊 スキルチェックから</button>
+      <button type="button" data-tcsrc="edu" class="${TC_SOURCE === 'edu' ? 'on' : ''}">🎓 教育記録から</button>
+    </div><div id="tcCtl2"></div>`;
+  ctl.querySelectorAll('[data-tcsrc]').forEach(b=> b.addEventListener('click', ()=>{
+    TC_SOURCE = b.dataset.tcsrc; try{ localStorage.setItem('skillcheck_tc_source', TC_SOURCE); }catch(_){}
+    renderTestCandidates();
+  }));
+  if(TC_SOURCE === 'skill'){ renderTestCandidatesSkill(); return; }
   if(!(await eduToolEnsure('tcBody', renderTestCandidates))) return;
   renderTestCandidatesBody();
 }
-function renderTestCandidatesBody(){
-  const ctl = document.getElementById('tcBodyCtl'), body = document.getElementById('tcBody');
+// ---- スキルチェックの項目から ----
+let TC_ITEMS = (()=>{ try{ const v = JSON.parse(localStorage.getItem('skillcheck_tc_items') || 'null'); return Array.isArray(v) ? v : null; }catch(_){ return null; } })();
+function renderTestCandidatesSkill(){
+  const ctl = document.getElementById('tcCtl2'), body = document.getElementById('tcBody');
   if(!ctl || !body) return;
-  ctl.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;"><label style="font-size:13px;color:var(--text-muted);">工程</label>${eduGroupSelectHtml('tcGroupSel')}</div>`;
+  // 全員の最新の提出から、工程×項目を集める
+  const byItem = {}; // 項目名 -> 工程 -> [{name, lv, date}]
+  PEOPLE.forEach(p=>{
+    const b = latestBlock(p.rows || []);
+    const date = b[0] ? (b[0].date || (b[0].ts ? String(b[0].ts).slice(0, 10) : '')) : '';
+    b.forEach(r=>{
+      if(!r.item || !r.group) return;
+      ((byItem[r.item] = byItem[r.item] || {})[r.group] = byItem[r.item][r.group] || []).push({ name: p.name, lv: eduNum(r.lv), date });
+    });
+  });
+  const allItems = Object.keys(byItem);
+  if(TC_ITEMS === null) TC_ITEMS = allItems.filter(n=> /仕上げ|検品/.test(n));
+  const sel = new Set(TC_ITEMS.filter(n=> byItem[n]));
+  const first = allItems.filter(n=> /仕上げ|検品/.test(n)), rest = allItems.filter(n=> !/仕上げ|検品/.test(n)).sort();
+  ctl.innerHTML = `<div style="margin-top:10px;font-size:13px;color:var(--text-muted);">テストする項目（押して選ぶ・いくつでも）</div>
+    <div class="pl2-gchips" style="margin-top:6px;">${first.concat(rest).map(n=> `<button type="button" data-tcitem="${escapeAttr(n)}" class="${sel.has(n) ? 'on' : ''}">${escapeHtml(n)}</button>`).join('')}</div>`;
+  ctl.querySelectorAll('[data-tcitem]').forEach(b=> b.addEventListener('click', ()=>{
+    const n = b.dataset.tcitem; const s2 = new Set(TC_ITEMS || []);
+    if(s2.has(n)) s2.delete(n); else s2.add(n);
+    TC_ITEMS = [...s2]; try{ localStorage.setItem('skillcheck_tc_items', JSON.stringify(TC_ITEMS)); }catch(_){}
+    renderTestCandidatesSkill();
+  }));
+  if(!sel.size){ body.innerHTML = '<div class="card"><div class="empty-note">上でテストする項目を選んでください</div></div>'; return; }
+  const order = (g)=>{ const i = GROUP_ORDER.indexOf(g); return i === -1 ? 999 : i; };
+  const cards = [];
+  [...sel].forEach(item=>{
+    Object.keys(byItem[item]).sort((a, b)=> order(a) - order(b) || a.localeCompare(b, 'ja')).forEach(g=>{
+      const list = byItem[item][g];
+      const ready = list.filter(x=> x.lv !== null && x.lv >= 2).sort((a, b)=> b.lv - a.lv || nameCmp(a.name, b.name));
+      const notYet = list.filter(x=> x.lv !== null && x.lv >= 1 && x.lv < 2).sort((a, b)=> nameCmp(a.name, b.name));
+      const none = list.length - ready.length - notYet.length;
+      cards.push(`<div class="card">
+        <div class="tc-head" style="margin-bottom:4px;"><span class="tc-grp">${escapeHtml(g)}</span><b style="font-size:16px;color:var(--navy);">${escapeHtml(item)}</b>
+          <span class="tc-count">候補 ${ready.length}人</span></div>
+        <div class="tc-sub">✅ テストを受けられる人（Lv2 一人でできる 以上）</div>
+        ${ready.length ? ready.map(x=> `<div class="tc-line"><a href="#" data-tcname="${escapeAttr(x.name)}">${escapeHtml(x.name)}</a>
+            <span class="tc-sk done">${skillLvText(x.lv)}</span>${x.lv >= 3 ? '<span class="tc-mentor">確認者にもなれる</span>' : ''}
+            <span class="tc-date">${escapeHtml(x.date)}</span></div>`).join('') : '<div class="empty-note" style="padding:6px 0;">まだいません</div>'}
+        ${notYet.length ? `<div class="tc-sub" style="margin-top:10px;">⏳ まだの人（Lv1 微妙）</div>
+          <div class="tc-names">${notYet.map(x=> `<a href="#" data-tcname="${escapeAttr(x.name)}">${escapeHtml(x.name)}</a>`).join('')}</div>` : ''}
+        ${none ? `<div class="v-count" style="margin:8px 0 0;">Lv0（未経験）・未評価：${none}人</div>` : ''}
+      </div>`);
+    });
+  });
+  body.innerHTML = cards.join('') + '<div class="v-count" style="margin:0 4px 12px;">Lvはスキルチェックの最新の提出です。Lv3（指導できる）以上の人は、実技テストの確認者の候補にもなります。名前を押すと個人詳細が開きます。</div>';
+  body.querySelectorAll('[data-tcname]').forEach(a=> a.addEventListener('click', (e)=>{ e.preventDefault(); openPersonByName(a.dataset.tcname, 'skill'); }));
+}
+// ---- 教育記録から ----
+function renderTestCandidatesBody(){
+  const ctl = document.getElementById('tcCtl2'), body = document.getElementById('tcBody');
+  if(!ctl || !body) return;
+  ctl.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;"><label style="font-size:13px;color:var(--text-muted);">工程</label>${eduGroupSelectHtml('tcGroupSel')}</div>`;
   document.getElementById('tcGroupSel').addEventListener('change', (e)=>{ EDU_TOOL_GROUP = e.target.value; renderTestCandidatesBody(); });
   const ready = [], near = [];
   eduToolNames().forEach(name=>{
