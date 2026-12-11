@@ -491,6 +491,10 @@
   .pl-s-train{background:#FFE6CC;} .pl-s-train b{color:#B54708;} .pl-s-train .pl-lv{color:#B54708 !important;}
   .pl3-chip.pl-s-train small, .pl4-slot.pl-s-train small, .pl2-chip.pl-s-train .l{color:#B54708;font-weight:700;}
   .pl2-train{color:#B54708;font-weight:700;}
+  .pl-edu{font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:#0F7B6C;border-radius:4px;padding:0 4px;margin-right:3px;align-self:center;display:inline-block;line-height:1.5;}
+  .pl3-chip.pl-edu-chip{border:1.5px solid #0F7B6C;}
+  .pl4-edu{background:#E6F4F1;}
+  .pl5-rnote{display:block;margin-top:3px;font-size:11px;color:#0F5E54;}
   .pl2-bar i.pl-s-train{background:#F0A050;} .pl2-lv.pl-s-train{color:#B54708;}
   .pl2-grow.train{background:#FFF7EE;}
   .pl-badcount{display:inline-block; margin-left:4px; font-size:10.5px; font-weight:700; color:#B42318; background:#FDE8E6; border-radius:5px; padding:0 5px; vertical-align:1px;}
@@ -3607,35 +3611,42 @@ function plCellInfo(name, g){
 // 同じ日・同じ作業場に入った人たちをまとめて判定する。
 // Lv2未満・未評価の人でも、一緒にLv3以上（指導できる人）がいれば「教育中」（オレンジ）。いなければ「要注意」（赤）。
 const PLACE_MENTOR_LV = 3;
-function plRowInfos(names, g){
-  const infos = names.map(n=> plCellInfo(n, g));
+// eduFlags[i] が true の人は「枠9(教育者)」で入っている人。Lvに関係なく、指導する人がいるとみなす
+function plRowInfos(names, g, eduFlags){
+  const infos = names.map((n, i)=> Object.assign(plCellInfo(n, g), { educator: !!(eduFlags && eduFlags[i]) }));
   return infos.map((x, i)=>{
-    if(x.cls !== 'pl-s-bad') return x;
-    const mentor = infos.some((y, j)=> j !== i && y.lv !== undefined && y.lv !== null && y.lv >= PLACE_MENTOR_LV);
+    if(x.cls !== 'pl-s-bad' || x.educator) return x;
+    const mentor = infos.some((y, j)=> j !== i && (y.educator || (y.lv !== undefined && y.lv !== null && y.lv >= PLACE_MENTOR_LV)));
     return mentor ? Object.assign({}, x, { cls: 'pl-s-train', train: true }) : x;
   });
 }
-function plCount(counter, x){ if(x.cls === 'pl-s-bad') counter.warn++; else if(x.cls === 'pl-s-train') counter.train = (counter.train || 0) + 1; }
+function plChipHtml(n, x, isLeader){
+  return `<a href="#" data-plname="${escapeAttr(n)}" class="pl3-chip ${x.cls}${x.educator ? ' pl-edu-chip' : ''}">${isLeader ? '<i>L</i>' : ''}${plEduTag(x)}${escapeHtml(n)}${x.lvText ? `<small>${x.lvText}${x.train ? '・教育中' : ''}</small>` : ''}</a>`;
+}
+function plEduTag(x){ return x && x.educator ? '<i class="pl-edu" title="教育者（枠9）">教</i>' : ''; }
+function plCount(counter, x){ if(x.educator) return; if(x.cls === 'pl-s-bad') counter.warn++; else if(x.cls === 'pl-s-train') counter.train = (counter.train || 0) + 1; }
 function plLegendHtml(withLeader){
   return `<div class="pl-legend">
     <span><i class="pl-s-bad"></i>要注意（Lv${PLACE_WARN_LV}未満で、指導できる人がいない）</span>
     <span><i class="pl-s-train"></i>教育中（Lv3以上の人と一緒）</span>
     <span><i class="pl-s-ok"></i>Lv${PLACE_WARN_LV}台</span><span><i class="pl-s-good"></i>Lv3以上</span>
-    ${withLeader ? '<span><b style="color:var(--navy);">L</b> リーダー</span>' : ''}
+    ${withLeader ? '<span><b style="color:var(--navy);">L</b> リーダー</span><span><i class="pl-edu" style="width:auto;height:auto;">教</i> 教育者（枠9）</span>' : ''}
   </div>`;
 }
 // 何日分もの配置（detail=1 の slots）から、人×工程ごとに「要注意だった日数・教育中だった日数」を数える
 function plAssessSlots(slots){
   const groups = {};
-  (slots || []).forEach(([d, code, place, team, name])=>{
+  (slots || []).forEach(([d, code, place, team, name, edu])=>{
     const k = d + '|' + code + '|' + place;
-    (groups[k] = groups[k] || { g: placeGroupOf(code, place, team), names: [] }).names.push(name);
+    const G = (groups[k] = groups[k] || { g: placeGroupOf(code, place, team), names: [], edu: [] });
+    G.names.push(name); G.edu.push(!!edu);
   });
   const out = {};
   Object.values(groups).forEach(G=>{
     if(!G.g) return;
-    const infos = plRowInfos(G.names, G.g);
+    const infos = plRowInfos(G.names, G.g, G.edu);
     G.names.forEach((n, i)=>{
+      if(infos[i].educator) return;
       const c = infos[i].cls;
       if(c !== 'pl-s-bad' && c !== 'pl-s-train') return;
       const o = ((out[n] = out[n] || {})[G.g] = out[n][G.g] || { bad: 0, train: 0 });
@@ -3655,20 +3666,22 @@ function plSheetHtml(sheet, counter){
   let maxSlot = 0; rows.forEach(r=> r.slots.forEach((n, i)=>{ if(n) maxSlot = Math.max(maxSlot, i + 1); }));
   maxSlot = Math.max(maxSlot, 4);
   const hasContent = rows.some(r=> r.content);
+  const hasEdu = rows.some(r=> (r.edu || []).length), hasNote = rows.some(r=> r.note);
   const nameCell = (n, x, isLeader)=>{
     if(!n) return '<td class="pl4-slot"></td>';
     plCount(counter, x);
-    return `<td class="pl4-slot ${x.cls}"><a href="#" data-plname="${escapeAttr(n)}">${isLeader ? '<i>L</i>' : ''}${escapeHtml(n)}</a>${x.lvText ? `<small>${x.lvText}${x.train ? '・教育中' : ''}</small>` : ''}</td>`;
+    return `<td class="pl4-slot ${x.cls}"><a href="#" data-plname="${escapeAttr(n)}">${isLeader ? '<i>L</i>' : ''}${plEduTag(x)}${escapeHtml(n)}</a>${x.lvText ? `<small>${x.lvText}${x.train ? '・教育中' : ''}</small>` : ''}</td>`;
   };
   let lastTeam = null;
   const body = rows.map(r=>{
     const g = placeGroupOf(r.code, r.place, r.team);
     const n = r.slots.filter(Boolean).length;
-    const rowNames = r.slots.filter(Boolean), rowInfos = plRowInfos(rowNames, g);
+    const eduNames = (r.edu || []).filter(Boolean);
+    const rowNames = r.slots.filter(Boolean).concat(eduNames), rowInfos = plRowInfos(rowNames, g, rowNames.map((_, i)=> i >= rowNames.length - eduNames.length));
     const need = r.need === '' || isNaN(Number(r.need)) ? null : Number(r.need);
     const short = need === null ? '' : need - n;
     counter.placed += n;
-    const teamRow = r.team !== lastTeam ? `<tr class="pl4-team"><th colspan="${4 + (hasContent ? 1 : 0) + maxSlot}">${escapeHtml(r.team || '')}</th></tr>` : '';
+    const teamRow = r.team !== lastTeam ? `<tr class="pl4-team"><th colspan="${4 + (hasContent ? 1 : 0) + maxSlot + (hasEdu ? 1 : 0) + (hasNote ? 1 : 0)}">${escapeHtml(r.team || '')}</th></tr>` : '';
     lastTeam = r.team;
     return teamRow + `<tr class="${n ? '' : 'pl4-empty'}">
       <th class="pl4-place"><b>${escapeHtml(r.place)}</b><small>${escapeHtml(r.code)}</small></th>
@@ -3676,10 +3689,12 @@ function plSheetHtml(sheet, counter){
       <td class="pl4-num">${need === null ? '' : need}</td><td class="pl4-num">${n || ''}</td>
       <td class="pl4-num ${short > 0 ? 'pl4-short' : ''}">${short === '' ? '' : short}</td>
       ${r.slots.slice(0, maxSlot).concat(Array(Math.max(0, maxSlot - r.slots.length)).fill('')).map(nm=> nameCell(nm, nm ? rowInfos[rowNames.indexOf(nm)] : null, nm && nm === r.leader)).join('')}
+      ${hasEdu ? (eduNames.length ? `<td class="pl4-slot pl4-edu">${eduNames.map(nm=> { const x = rowInfos[rowNames.lastIndexOf(nm)]; return `<a href="#" data-plname="${escapeAttr(nm)}">${escapeHtml(nm)}</a>${x && x.lvText ? `<small>${x.lvText}</small>` : ''}`; }).join('')}</td>` : '<td class="pl4-slot pl4-edu"></td>') : ''}
+      ${hasNote ? `<td class="pl4-content">${escapeHtml(r.note || '')}</td>` : ''}
     </tr>`;
   }).join('');
   return `<div class="pl4-wrap"><table class="pl4">
-    <thead><tr><th class="pl4-place">作業場</th>${hasContent ? '<th>作業内容</th>' : ''}<th>必要</th><th>配置</th><th>あと</th>${Array.from({length:maxSlot}, (_, i)=> `<th>枠${i+1}</th>`).join('')}</tr></thead>
+    <thead><tr><th class="pl4-place">作業場</th>${hasContent ? '<th>作業内容</th>' : ''}<th>必要</th><th>配置</th><th>あと</th>${Array.from({length:maxSlot}, (_, i)=> `<th>枠${i+1}</th>`).join('')}${hasEdu ? '<th>教育者</th>' : ''}${hasNote ? '<th>工程別備考</th>' : ''}</tr></thead>
     <tbody>${body}</tbody></table></div>`;
 }
 // 「原本.」（印刷する日誌）と同じ形
@@ -3701,13 +3716,13 @@ function plGenponHtml(sheet, counter){
       const need = r.need === '' || r.need === undefined || isNaN(Number(r.need)) ? null : Number(r.need);
       const short = need === null ? 0 : need - names.length;
       counter.placed += names.length;
-      const infos = plRowInfos(names, g);
-      const chips = names.map((n, k)=>{ const x = infos[k]; plCount(counter, x);
-        return `<a href="#" data-plname="${escapeAttr(n)}" class="pl3-chip ${x.cls}">${n === r.leader ? '<i>L</i>' : ''}${escapeHtml(n)}${x.lvText ? `<small>${x.lvText}${x.train ? '・教育中' : ''}</small>` : ''}</a>`; }).join('');
+      const edu = (r.edu || []).filter(Boolean), all = names.concat(edu);
+      const infos = plRowInfos(all, g, all.map((_, k)=> k >= names.length));
+      const chips = all.map((n, k)=>{ const x = infos[k]; plCount(counter, x); return plChipHtml(n, x, n === r.leader); }).join('');
       return `<tr>
         ${hasFloor ? (floorSpan[i] ? `<td class="pl5-floor" rowspan="${floorSpan[i]}">${escapeHtml(f.floor)}</td>` : '') : ''}
         <td class="pl5-place">${escapeHtml(f.label || r.place || f.code)}${short > 0 ? `<em class="pl4-shortb">あと${short}</em>` : ''}</td>
-        <td class="pl5-content">${escapeHtml(r.content || '')}</td>
+        <td class="pl5-content">${escapeHtml(r.content || '')}${r.note ? `<span class="pl5-rnote">${escapeHtml(r.note)}</span>` : ''}</td>
         <td class="pl5-people">${chips}</td>
       </tr>`;
     }).join('');
@@ -3744,9 +3759,9 @@ function plSheetCardsHtml(sheet, counter){
     const g = placeGroupOf(r.code, r.place, r.team);
     counter.placed += names.length;
     html += `<div class="pl3-row">
-      <div class="pl3-place"><b>${escapeHtml(r.place)}</b><small>${escapeHtml(r.code)}${need !== null ? `　${names.length}/${need}人` : ''}</small>${short > 0 ? `<em class="pl4-shortb">あと${short}人</em>` : ''}${r.content ? `<span class="pl3-content">${escapeHtml(r.content)}</span>` : ''}</div>
-      <div class="pl3-people">${(()=>{ const infos = plRowInfos(names, g); return names.map((n, k)=>{ const x = infos[k]; plCount(counter, x);
-        return `<a href="#" data-plname="${escapeAttr(n)}" class="pl3-chip ${x.cls}">${n === r.leader ? '<i>L</i>' : ''}${escapeHtml(n)}${x.lvText ? `<small>${x.lvText}${x.train ? '・教育中' : ''}</small>` : ''}</a>`; }).join(''); })()}</div>
+      <div class="pl3-place"><b>${escapeHtml(r.place)}</b><small>${escapeHtml(r.code)}${need !== null ? `　${names.length}/${need}人` : ''}</small>${short > 0 ? `<em class="pl4-shortb">あと${short}人</em>` : ''}${r.content ? `<span class="pl3-content">${escapeHtml(r.content)}</span>` : ''}${r.note ? `<span class="pl3-content">📝 ${escapeHtml(r.note)}</span>` : ''}</div>
+      <div class="pl3-people">${(()=>{ const edu = (r.edu || []).filter(Boolean), all = names.concat(edu); const infos = plRowInfos(all, g, all.map((_, k)=> k >= names.length));
+        return all.map((n, k)=>{ const x = infos[k]; plCount(counter, x); return plChipHtml(n, x, n === r.leader); }).join(''); })()}</div>
     </div>`;
   });
   return html + (lastTeam !== null ? '</div>' : '');
@@ -3808,10 +3823,10 @@ async function loadPlacementDay(){
         const g = placeGroupOf(P.code, P.place, P.team);
         return `<div class="pl3-row">
           <div class="pl3-place"><b>${escapeHtml(P.place || P.code)}</b>${P.code && P.place ? `<small>${escapeHtml(P.code)}</small>` : ''}</div>
-          <div class="pl3-people">${(()=>{ const infos = plRowInfos(P.people.map(r=> r.name), g); return P.people.map((r, k)=>{
+          <div class="pl3-people">${(()=>{ const infos = plRowInfos(P.people.map(r=> r.name), g, P.people.map(r=> !!r.educator)); return P.people.map((r, k)=>{
             const x = infos[k];
-            if(x.cls === 'pl-s-bad') warn++; else if(x.cls === 'pl-s-train') trainN++;
-            return `<a href="#" data-plname="${escapeAttr(r.name)}" class="pl3-chip ${x.cls}">${r.leader ? '<i title="リーダー">L</i>' : ''}${escapeHtml(r.name)}${x.lvText ? `<small>${x.lvText}${x.train ? '・教育中' : ''}</small>` : ''}</a>`;
+            if(!x.educator){ if(x.cls === 'pl-s-bad') warn++; else if(x.cls === 'pl-s-train') trainN++; }
+            return plChipHtml(r.name, x, r.leader);
           }).join(''); })()}</div>
         </div>`;
       }).join('')}
@@ -4099,6 +4114,10 @@ function parseNisshi(XLSX, wb){
   const iCode = H.indexOf('コード'), iPlace = H.indexOf('作業場'), iTeam = H.indexOf('係'), iLeader = H.indexOf('リーダー');
   const slotIdx = H.map((h, i)=> /^枠\d+$/.test(h) ? i : -1).filter(i=> i !== -1);
   const iContent = H.indexOf('作業内容'), iNeed = H.indexOf('必要');
+  // 「枠9(教育者)」：その作業場に教育者として入っている人。「工程別備考」：作業場ごとのメモ
+  const iEdu = H.findIndex(h=> /^枠\d+/.test(h) && /教育/.test(h));
+  const iNote = H.findIndex(h=> h.indexOf('工程別備考') === 0);
+  const splitSigns = (v)=> String(v || '').split(/[、,，・\/／\s]+/).map(x=> x.trim()).filter(Boolean);
   const days = {}; const unknownSigns = {}; let total = 0;
   const layouts = {}; // 業務日誌と同じ形で見せるための「その日の表」（空の作業場も含めて、並び順のまま）
   const diag = { sheet: place.sheet, placeRows: 0, datedRows: 0, filledCells: 0, dates: new Set() };
@@ -4120,6 +4139,8 @@ function parseNisshi(XLSX, wb){
       content: iContent === -1 ? '' : String(row[iContent] || '').trim().slice(0, 200),
       need: iNeed === -1 ? '' : String(row[iNeed] === null || row[iNeed] === undefined ? '' : row[iNeed]).trim().slice(0, 10),
       slots: slotIdx.map(i=> String(row[i] || '').trim()), leader,
+      edu: iEdu === -1 ? [] : splitSigns(row[iEdu]),
+      note: iNote === -1 ? '' : String(row[iNote] || '').trim().slice(0, 300),
     });
     const seen = new Set();
     slotIdx.forEach(i=>{
@@ -4129,6 +4150,15 @@ function parseNisshi(XLSX, wb){
       const nm = signToName[sg];
       if(!nm){ unknownSigns[sg] = (unknownSigns[sg] || 0) + 1; return; }
       (days[date] = days[date] || []).push({ code, place: pl, team, sign: sg, name: nm, leader: !!leader && leader === sg });
+      total++;
+    });
+    // 枠9(教育者)：その作業場に入っている（配置回数にも数える）。教育者の印つき
+    if(iEdu !== -1) splitSigns(row[iEdu]).forEach(sg=>{
+      if(seen.has(sg)) return;
+      seen.add(sg);
+      const nm = signToName[sg];
+      if(!nm){ unknownSigns[sg] = (unknownSigns[sg] || 0) + 1; return; }
+      (days[date] = days[date] || []).push({ code, place: pl, team, sign: sg, name: nm, leader: !!leader && leader === sg, educator: true });
       total++;
     });
   }
@@ -4171,8 +4201,8 @@ function plBuildSheets(pend){
   const out = {};
   pend.dates.forEach(d=>{
     const rows = (P.layouts[d] || []).map(r=> ({ code: r.code, place: r.place, team: r.team, content: r.content, need: r.need,
-      slots: r.slots.map(toName), leader: toName(r.leader) }));
-    const placed = new Set(); rows.forEach(r=> r.slots.forEach(n=> n && placed.add(n)));
+      slots: r.slots.map(toName), leader: toName(r.leader), edu: (r.edu || []).map(toName), note: r.note || '' }));
+    const placed = new Set(); rows.forEach(r=> r.slots.concat(r.edu).forEach(n=> n && placed.add(n)));
     const mk = (P.marks[d] || []).map(m=> ({ name: pend.resolved[m.name] || m.name, mark: m.mark }));
     const off = new Set(mk.filter(m=> m.mark !== '半').map(m=> m.name));
     const unplaced = P.allPeople.map(x=> pend.resolved[x.name] || x.name).filter(n=> !placed.has(n) && !off.has(n));
